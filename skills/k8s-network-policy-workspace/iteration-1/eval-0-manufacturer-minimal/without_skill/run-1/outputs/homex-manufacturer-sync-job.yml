@@ -1,0 +1,40 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: homex-manufacturer-sync-job
+  namespace: nprod-green-dev-homex
+spec:
+  endpointSelector:
+    matchLabels:
+      app: homex-manufacturer-sync-job
+  egress:
+    # Allow DNS resolution so that toFQDNs rules below can be enforced.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+
+    # Oracle database (spring.datasource.url)
+    - toFQDNs:
+        - matchName: "dbhxvn_dev.hcnet.vn"
+      toPorts:
+        - ports:
+            - port: "1521"
+              protocol: TCP
+
+    # HCI PRC OpenAPI (hci.prc.host -> https://prc.vn00c1.vn.infra)
+    - toFQDNs:
+        - matchName: "prc.vn00c1.vn.infra"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

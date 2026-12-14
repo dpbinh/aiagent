@@ -1,0 +1,116 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-egress-samobile-service
+  namespace: nprod-green-dev-homex
+spec:
+  description: Allow egress from samobile-service to approved external FQDNs
+  endpointSelector: {}
+  egress:
+  - toFQDNs: # HTTPS
+    - matchName: ads.vn00c1.vn.infra
+    - matchName: api-dev.homecredit.vn
+    - matchName: api-gateway.vn00c1.vn.infra
+    - matchName: api.dms.vn00c1.vn.infra
+    - matchName: apigw-partner.homecredit.vn
+    - matchName: bsl.vn00c1.vn.infra
+    - matchName: cab.vn00c1.vn.infra
+    - matchName: cas-dev.homecredit.vn
+    - matchName: cms-ws.vn00c1cs.vn.infra
+    - matchName: coma.vn00c1.vn.infra
+    - matchName: commodity.vn00c1.vn.infra
+    - matchName: csd.vn00c1.vn.infra
+    - matchName: homesis.vn00c1.vn.infra
+    - matchName: hsotp.vn00c1.vn.infra
+    - matchName: is-gen.vn00c1.vn.infra
+    - matchName: ism.vn00c1.vn.infra
+    - matchName: kafka-nonprod-0.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+    - matchName: kafka-nonprod-1.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+    - matchName: kafka-nonprod-2.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+    - matchName: kafka-schema-nonprod.gw.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+    - matchName: kds.vn00c1.vn.infra
+    - matchName: lion-stag.homecredit.vn
+    - matchName: ofs.vn00c1.vn.infra
+    - matchName: pacent.nprod-green.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+    - matchName: pif.vn00c1.vn.infra
+    - matchName: prc.vn00c1.vn.infra
+    - matchName: r48ho9j8d0.execute-api.ap-southeast-1.amazonaws.com
+    - matchName: rtdm00test.vn.infra
+    - matchName: sso.vn00c1.vn.infra
+    - matchName: tck.vn00c1.vn.infra
+    - matchName: transaction-api-stag.homecredit.vn
+    - matchName: www.homepaylater.vn
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+      serverNames:
+      - ads.vn00c1.vn.infra
+      - api-dev.homecredit.vn
+      - api-gateway.vn00c1.vn.infra
+      - api.dms.vn00c1.vn.infra
+      - apigw-partner.homecredit.vn
+      - bsl.vn00c1.vn.infra
+      - cab.vn00c1.vn.infra
+      - cas-dev.homecredit.vn
+      - cms-ws.vn00c1cs.vn.infra
+      - coma.vn00c1.vn.infra
+      - commodity.vn00c1.vn.infra
+      - csd.vn00c1.vn.infra
+      - homesis.vn00c1.vn.infra
+      - hsotp.vn00c1.vn.infra
+      - is-gen.vn00c1.vn.infra
+      - ism.vn00c1.vn.infra
+      - kafka-nonprod-0.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+      - kafka-nonprod-1.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+      - kafka-nonprod-2.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+      - kafka-schema-nonprod.gw.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+      - kds.vn00c1.vn.infra
+      - lion-stag.homecredit.vn
+      - ofs.vn00c1.vn.infra
+      - pacent.nprod-green.apps-country-k8s-pdc-nonprod-green.hcnet.vn
+      - pif.vn00c1.vn.infra
+      - prc.vn00c1.vn.infra
+      - r48ho9j8d0.execute-api.ap-southeast-1.amazonaws.com
+      - rtdm00test.vn.infra
+      - sso.vn00c1.vn.infra
+      - tck.vn00c1.vn.infra
+      - transaction-api-stag.homecredit.vn
+      - www.homepaylater.vn
+  - toFQDNs: # TCP port 80
+    - matchName: ekyc-dev.homecredit.vn
+    toPorts:
+    - ports:
+      - port: "80"
+        protocol: TCP
+  - toFQDNs: # Oracle database (TCP)
+    - matchName: dbhxvn_dev.hcnet.vn
+    toPorts:
+    - ports:
+      - port: "1521"
+        protocol: TCP
+  - toFQDNs: # TCP port 8081
+    - matchName: cpschemareg01-vn00c1.vn.infra
+    - matchName: cpschemareg02-vn00c1.vn.infra
+    toPorts:
+    - ports:
+      - port: "8081"
+        protocol: TCP
+      serverNames:
+      - cpschemareg01-vn00c1.vn.infra
+      - cpschemareg02-vn00c1.vn.infra
+  - toFQDNs: # TCP port 8090
+    - matchName: apitragop.dienmaycholon.io.vn
+    toPorts:
+    - ports:
+      - port: "8090"
+        protocol: TCP
+  - toFQDNs: # TCP port 9092
+    - matchName: cpkafka01-vn00c1.vn.infra
+    - matchName: cpkafka02-vn00c1.vn.infra
+    - matchName: cpkafka03-vn00c1.vn.infra
+    toPorts:
+    - ports:
+      - port: "9092"
+        protocol: TCP

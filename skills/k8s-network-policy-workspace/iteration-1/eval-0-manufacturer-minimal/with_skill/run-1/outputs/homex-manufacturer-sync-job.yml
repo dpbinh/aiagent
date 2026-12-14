@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-egress-homex-manufacturer-sync-job
+  namespace: nprod-green-dev-homex
+spec:
+  description: Allow egress from homex-manufacturer-sync-job to approved external FQDNs
+  endpointSelector: {}
+  egress:
+  - toFQDNs: # HTTPS
+    - matchName: prc.vn00c1.vn.infra
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+      serverNames:
+      - prc.vn00c1.vn.infra
+  - toFQDNs: # Oracle database (TCP)
+    - matchName: dbhxvn_dev.hcnet.vn
+    toPorts:
+    - ports:
+      - port: "1521"
+        protocol: TCP

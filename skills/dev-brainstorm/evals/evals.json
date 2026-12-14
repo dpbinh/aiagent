@@ -1,0 +1,73 @@
+{
+  "skill_name": "dev-brainstorm",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "deep brainstorm: we're considering replacing our homegrown caching layer with Redis. Currently we have an in-memory LRU cache that works fine for a single instance but breaks with horizontal scaling. We serve ~5k RPM and expect 50k within a year. Challenge my assumptions.",
+      "expected_output": "A full-depth brainstorm with formal assumption tracking, evidence-graded analysis of caching approaches, bias detection, and pre-mortem. Should challenge the assumption that Redis is the right answer.",
+      "expectations": [
+        "The skill triggers on 'deep brainstorm' and 'challenge my assumptions'",
+        "The output includes an Assumption Tracking table with evidence quality grades",
+        "The output challenges the assumption that Redis is necessarily the right choice",
+        "The output includes a Pre-Mortem section with failure modes",
+        "The output includes CERC reasoning for the recommendation",
+        "The output includes an overall Confidence level (High/Medium/Low)",
+        "State contracts are visible between steps"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "brainstorm v2: should we adopt event sourcing for our order management system? We have 15 developers, a PostgreSQL database, and process about 2000 orders/day. Our audit requirements are getting stricter.",
+      "expected_output": "A rigorous brainstorm evaluating event sourcing vs alternatives with evidence-graded trade-offs and structured questioning",
+      "expectations": [
+        "The skill uses Socratic questioning in the Discover step (at least one opposing-view question)",
+        "The output evaluates at least 2-3 approaches (event sourcing, audit log, hybrid)",
+        "The output includes evidence quality grades on codebase findings",
+        "The output includes a 'Strongest counterargument' for the recommended approach",
+        "The output includes 'What would flip this recommendation'",
+        "The output uses the full template (not simplified)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "add a tooltip to the dashboard cards showing last-updated timestamp",
+      "expected_output": "This is a simple implementation task, NOT a brainstorm. The skill should NOT trigger.",
+      "expectations": [
+        "The dev-brainstorm skill does NOT trigger for simple implementation requests"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "brainstorm how to add dark mode to our app",
+      "expected_output": "This is a routine brainstorm — dev-brainstorm (v1) should handle it, NOT dev-brainstorm",
+      "expectations": [
+        "The dev-brainstorm skill does NOT trigger for routine brainstorm requests without rigor signals"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "rigorous analysis: we need to decide between building a custom API gateway vs using Kong vs AWS API Gateway. This is a 3-year commitment and we can't easily reverse it. We have 40+ microservices, need rate limiting, auth, and request transformation.",
+      "expected_output": "A deep brainstorm for an irreversible architectural decision with full methodology applied",
+      "expectations": [
+        "The skill triggers on 'rigorous analysis' and high-stakes/irreversible signals",
+        "The skill identifies this as Complex and uses Deep depth",
+        "The output includes bias detection (especially anchoring and availability bias)",
+        "The output includes kill/replan criteria (Deep mode)",
+        "The output includes second-order effects analysis",
+        "Each approach has its own CERC chain (Deep mode behavior)"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "stress-test this idea: we want to move from monorepo to polyrepo for our 8 frontend apps. The thinking is that independent deploy cycles will speed us up, but I'm worried about shared component management.",
+      "expected_output": "A brainstorm that specifically stress-tests the monorepo-to-polyrepo assumption with disconfirming evidence search",
+      "expectations": [
+        "The skill triggers on 'stress-test this idea'",
+        "The output searches for disconfirming evidence against the polyrepo approach",
+        "The output includes the user's concern (shared component management) as a key risk",
+        "The output includes an Assumption Tracking table",
+        "The output uses state contracts between steps (visible state summaries)"
+      ]
+    }
+  ]
+}

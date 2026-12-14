@@ -1,0 +1,54 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: homex-contract-mngt-egress
+  namespace: nprod-green-dev-homex
+spec:
+  endpointSelector:
+    matchLabels:
+      app: homex-contract-mngt
+  egress:
+    # ----------------------------------------------------------------
+    # Allow DNS resolution (required so toFQDNs rules can be enforced)
+    # ----------------------------------------------------------------
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+
+    # ----------------------------------------------------------------
+    # Oracle database (external host, TCP 1521)
+    # ----------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "dbhxvn_dev.hcnet.vn"
+      toPorts:
+        - ports:
+            - port: "1521"
+              protocol: TCP
+
+    # ----------------------------------------------------------------
+    # External HTTPS integrations (TCP 443)
+    # ----------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "sso.vn00c1.vn.infra"
+        - matchName: "api.dms.vn00c1.vn.infra"
+        - matchName: "cas-dev.homecredit.vn"
+        - matchName: "pif.vn00c1.vn.infra"
+        - matchName: "homesis.vn00c1.vn.infra"
+        - matchName: "coma.vn00c1.vn.infra"
+        - matchName: "bsl.vn00c1.vn.infra"
+        - matchName: "prc.vn00c1.vn.infra"
+        - matchName: "clc.vn00c1.vn.infra"
+        - matchName: "tck.vn00c1.vn.infra"
+        - matchName: "dc.vn00c1.vn.infra"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
