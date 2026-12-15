@@ -1,0 +1,44 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-egress-homex-contract-mngt
+  namespace: nprod-green-dev-homex
+spec:
+  description: Allow egress from homex-contract-mngt to approved external FQDNs
+  endpointSelector: {}
+  egress:
+  - toFQDNs: # HTTPS
+    - matchName: api.dms.vn00c1.vn.infra
+    - matchName: bsl.vn00c1.vn.infra
+    - matchName: cas-dev.homecredit.vn
+    - matchName: clc.vn00c1.vn.infra
+    - matchName: coma.vn00c1.vn.infra
+    - matchName: dc.vn00c1.vn.infra
+    - matchName: homesis.vn00c1.vn.infra
+    - matchName: pif.vn00c1.vn.infra
+    - matchName: prc.vn00c1.vn.infra
+    - matchName: sso.vn00c1.vn.infra
+    - matchName: tck.vn00c1.vn.infra
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+      serverNames:
+      - api.dms.vn00c1.vn.infra
+      - bsl.vn00c1.vn.infra
+      - cas-dev.homecredit.vn
+      - clc.vn00c1.vn.infra
+      - coma.vn00c1.vn.infra
+      - dc.vn00c1.vn.infra
+      - homesis.vn00c1.vn.infra
+      - pif.vn00c1.vn.infra
+      - prc.vn00c1.vn.infra
+      - sso.vn00c1.vn.infra
+      - tck.vn00c1.vn.infra
+  - toFQDNs: # Oracle database (TCP)
+    - matchName: dbhxvn_dev.hcnet.vn
+    toPorts:
+    - ports:
+      - port: "1521"
+        protocol: TCP

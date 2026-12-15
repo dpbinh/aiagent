@@ -1,0 +1,15 @@
+{
+  "eval_id": 2,
+  "eval_name": "samobile-heavy",
+  "prompt": "Build the egress network policy for samobile-service in namespace nprod-green-dev-homex. Its outbound dependencies are defined in /Users/Binh.DangP1/works/codes/homex/samobile-service/src/main/resources/config/application.yml and application-dev.yml. Produce a CiliumNetworkPolicy that allows all the external FQDNs/ports it needs, written to a yml file named after the project.",
+  "assertions": [
+    "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+    "Target namespace is nprod-green-dev-homex",
+    "Allows Oracle DB on port 1521",
+    "Allows Kafka brokers cpkafka01/02/03.vn00c1.vn.infra on port 9092",
+    "Allows schema registry cpschemareg01/02.vn00c1.vn.infra on port 8081",
+    "Allows apitragop.dienmaycholon.io.vn on custom port 8090",
+    "The 443/HTTPS egress block includes serverNames",
+    "Excludes internal cluster traffic (.svc.cluster.local and bare homex-* service names)"
+  ]
+}

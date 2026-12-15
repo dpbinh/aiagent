@@ -1,0 +1,137 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: samobile-service-egress
+  namespace: nprod-green-dev-homex
+spec:
+  endpointSelector:
+    matchLabels:
+      app: samobile-service
+  egress:
+    # ---------------------------------------------------------------
+    # DNS resolution (required for toFQDNs enforcement)
+    # ---------------------------------------------------------------
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+
+    # ---------------------------------------------------------------
+    # In-cluster dependencies (same namespace)
+    #   - homex-redis-standalone  : 6379
+    #   - homex-rabbitmq          : 5672
+    #   - homex-* internal microservices : 8080
+    # ---------------------------------------------------------------
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: nprod-green-dev-homex
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+            - port: "5672"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # External endpoints over HTTPS (TCP/443)
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "ads.vn00c1.vn.infra"
+        - matchName: "cas-dev.homecredit.vn"
+        - matchName: "hsotp.vn00c1.vn.infra"
+        - matchName: "sso.vn00c1.vn.infra"
+        - matchName: "api.dms.vn00c1.vn.infra"
+        - matchName: "bsl.vn00c1.vn.infra"
+        - matchName: "apigw-partner.homecredit.vn"
+        - matchName: "pif.vn00c1.vn.infra"
+        - matchName: "cms-ws.vn00c1cs.vn.infra"
+        - matchName: "ofs.vn00c1.vn.infra"
+        - matchName: "homesis.vn00c1.vn.infra"
+        - matchName: "commodity.vn00c1.vn.infra"
+        - matchName: "coma.vn00c1.vn.infra"
+        - matchName: "cab.vn00c1.vn.infra"
+        - matchName: "ism.vn00c1.vn.infra"
+        - matchName: "is-gen.vn00c1.vn.infra"
+        - matchName: "prc.vn00c1.vn.infra"
+        - matchName: "rtdm00test.vn.infra"
+        - matchName: "csd.vn00c1.vn.infra"
+        - matchName: "api-gateway.vn00c1.vn.infra"
+        - matchName: "tck.vn00c1.vn.infra"
+        - matchName: "kds.vn00c1.vn.infra"
+        - matchName: "api-dev.homecredit.vn"
+        - matchName: "lion-stag.homecredit.vn"
+        - matchName: "transaction-api-stag.homecredit.vn"
+        - matchName: "www.homepaylater.vn"
+        - matchName: "pacent.nprod-green.apps-country-k8s-pdc-nonprod-green.hcnet.vn"
+        - matchName: "r48ho9j8d0.execute-api.ap-southeast-1.amazonaws.com"
+        - matchName: "kafka-nonprod-0.apps-country-k8s-pdc-nonprod-green.hcnet.vn"
+        - matchName: "kafka-nonprod-1.apps-country-k8s-pdc-nonprod-green.hcnet.vn"
+        - matchName: "kafka-nonprod-2.apps-country-k8s-pdc-nonprod-green.hcnet.vn"
+        - matchName: "kafka-schema-nonprod.gw.apps-country-k8s-pdc-nonprod-green.hcnet.vn"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # External endpoints over HTTP (TCP/80)
+    #   - eKYC service
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "ekyc-dev.homecredit.vn"
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # Oracle database (TCP/1521)
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "dbhxvn_dev.hcnet.vn"
+      toPorts:
+        - ports:
+            - port: "1521"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # Cao Phong / Dien May Cho Lon payment API (TCP/8090)
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "apitragop.dienmaycholon.io.vn"
+      toPorts:
+        - ports:
+            - port: "8090"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # HCI Kafka brokers (TCP/9092)
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "cpkafka01-vn00c1.vn.infra"
+        - matchName: "cpkafka02-vn00c1.vn.infra"
+        - matchName: "cpkafka03-vn00c1.vn.infra"
+      toPorts:
+        - ports:
+            - port: "9092"
+              protocol: TCP
+
+    # ---------------------------------------------------------------
+    # HCI Kafka schema registry (TCP/8081)
+    # ---------------------------------------------------------------
+    - toFQDNs:
+        - matchName: "cpschemareg01-vn00c1.vn.infra"
+        - matchName: "cpschemareg02-vn00c1.vn.infra"
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP

@@ -1,0 +1,49 @@
+{
+  "eval_id": 1,
+  "config": "with_skill",
+  "expectations": [
+    {
+      "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+      "passed": true,
+      "evidence": "kind+apiVersion present"
+    },
+    {
+      "text": "Target namespace is nprod-green-dev-homex",
+      "passed": true,
+      "evidence": "namespace found"
+    },
+    {
+      "text": "Covers all external HTTPS infra hosts on 443 (api.dms, bsl, cas-dev, clc, coma, dc, homesis, pif, prc, sso, tck)",
+      "passed": true,
+      "evidence": "all 11 present"
+    },
+    {
+      "text": "Allows Oracle DB on port 1521",
+      "passed": true,
+      "evidence": "oracle 1521 ok"
+    },
+    {
+      "text": "The 443/HTTPS egress block includes serverNames",
+      "passed": true,
+      "evidence": "serverNames present on 443"
+    },
+    {
+      "text": "Excludes internal cluster services (homex-data-collector-service, homex-lds-saleapp, homex-samobile-service, RabbitMQ/Redis)",
+      "passed": true,
+      "evidence": "internal excluded"
+    },
+    {
+      "text": "Does NOT include docs.spring.io (it only appears in a commented-out line, not a real egress target)",
+      "passed": true,
+      "evidence": "not present (correct)"
+    }
+  ],
+  "pass_count": 7,
+  "total": 7,
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  }
+}

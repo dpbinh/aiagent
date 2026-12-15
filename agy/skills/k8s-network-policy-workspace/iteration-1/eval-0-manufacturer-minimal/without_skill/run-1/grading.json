@@ -1,0 +1,44 @@
+{
+  "eval_id": 0,
+  "config": "without_skill",
+  "expectations": [
+    {
+      "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+      "passed": true,
+      "evidence": "kind+apiVersion present"
+    },
+    {
+      "text": "Target namespace is nprod-green-dev-homex",
+      "passed": true,
+      "evidence": "namespace found"
+    },
+    {
+      "text": "Allows Oracle DB dbhxvn_dev.hcnet.vn on port 1521",
+      "passed": true,
+      "evidence": "oracle 1521 ok"
+    },
+    {
+      "text": "Allows prc.vn00c1.vn.infra on port 443",
+      "passed": true,
+      "evidence": "prc 443 ok"
+    },
+    {
+      "text": "The 443/HTTPS egress block includes serverNames for TLS/SNI",
+      "passed": false,
+      "evidence": "no serverNames on 443"
+    },
+    {
+      "text": "Contains no internal hosts (.svc.cluster.local, bare service names, or localhost)",
+      "passed": true,
+      "evidence": "clean"
+    }
+  ],
+  "pass_count": 5,
+  "total": 6,
+  "summary": {
+    "passed": 5,
+    "failed": 1,
+    "total": 6,
+    "pass_rate": 0.8333
+  }
+}

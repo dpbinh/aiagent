@@ -1,0 +1,54 @@
+{
+  "skill_name": "jira-ticket-writer",
+  "evals": [
+    {
+      "id": 1,
+      "name": "existing-behavior-change",
+      "prompt": "Write a jira ticket: currently when a sales agent submits a loan application, the system approves it automatically if credit score > 650. Business wants to add a rule that if the customer already has an active loan, it should always go to manual review regardless of credit score. Need AC too.",
+      "expected_output": "A .md file in .tickets/ containing Jira wiki markup with h2. Requirement, h2. Rule (with h3. AS-IS describing the current auto-approve at >650 behavior, and h3. TO-BE describing the new manual-review-if-active-loan rule), and h2. AC as a ||table|| with rows tracing to each rule.",
+      "files": [],
+      "assertions": [
+        "Output file saved under a .tickets/ folder as .md",
+        "Contains 'h2. Requirement' heading",
+        "Contains 'h2. Rule' heading",
+        "Contains 'h3. AS-IS' section describing auto-approval at credit score > 650",
+        "Contains 'h3. TO-BE' section describing manual review when customer has active loan",
+        "Contains 'h2. AC' heading",
+        "AC section uses a Jira table (||header|| row + |data| rows), not prose or a plain bullet list",
+        "AC table has at least 2 rows covering both the >650 auto-approve path and the active-loan manual-review path",
+        "Uses Jira wiki markup (h2./h3./||table||) rather than GitHub markdown (##/|table|)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "brand-new-feature",
+      "prompt": "Draft a ticket for a new feature: dealers should be able to export their monthly commission report as a PDF from the dealer portal. Only dealers with 'Manager' role can see the export button.",
+      "expected_output": "A .md file in .tickets/ with h2. Requirement, h2. Rule (TO-BE only / unlabeled rules, no AS-IS section since this is net-new), and h2. AC as a table covering the Manager-role visibility rule and the export/PDF generation behavior.",
+      "files": [],
+      "assertions": [
+        "Output file saved under a .tickets/ folder as .md",
+        "Contains 'h2. Requirement' heading",
+        "Contains 'h2. Rule' heading",
+        "Does NOT contain an 'AS-IS' section (since this is a net-new feature)",
+        "Rule section explicitly states the export button is only visible to 'Manager' role",
+        "Contains 'h2. AC' heading with a Jira-style table (||header|| + |data|)",
+        "AC table includes a row testing the Manager-role visibility rule and a row testing the PDF export behavior",
+        "Uses Jira wiki markup rather than GitHub markdown"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "vague-input-clarify",
+      "prompt": "Create a jira ticket for adding a discount for VIP customers",
+      "expected_output": "The skill should recognize missing details (discount amount/threshold, what counts as VIP, when it applies) and ask clarifying questions before writing a full ticket, rather than inventing numbers.",
+      "files": [],
+      "assertions": [
+        "Agent did NOT invent a specific discount percentage/amount as if it were final/confirmed",
+        "Agent did NOT invent a specific concrete definition of 'VIP' as if it were final/confirmed",
+        "Output includes explicit clarifying questions about discount amount/threshold",
+        "Output includes explicit clarifying questions about what defines a 'VIP' customer",
+        "Agent did not silently produce a fully-finalized ticket with fabricated business rules"
+      ]
+    }
+  ]
+}

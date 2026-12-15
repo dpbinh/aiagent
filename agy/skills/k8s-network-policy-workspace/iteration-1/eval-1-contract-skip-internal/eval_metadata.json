@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "contract-skip-internal",
+  "prompt": "I need a network policy to lock down egress for homex-contract-mngt (namespace nprod-green-dev-homex). Figure out what external domains and ports it calls from /Users/Binh.DangP1/works/codes/homex/homex-contract-mngt/src/main/resources/config/application.yml and application-dev.yml, and generate the CiliumNetworkPolicy allow-list as a yml file named for the project.",
+  "assertions": [
+    "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+    "Target namespace is nprod-green-dev-homex",
+    "Covers all external HTTPS infra hosts on 443 (api.dms, bsl, cas-dev, clc, coma, dc, homesis, pif, prc, sso, tck)",
+    "Allows Oracle DB on port 1521",
+    "The 443/HTTPS egress block includes serverNames",
+    "Excludes internal cluster services (homex-data-collector-service, homex-lds-saleapp, homex-samobile-service, RabbitMQ/Redis)",
+    "Does NOT include docs.spring.io (it only appears in a commented-out line, not a real egress target)"
+  ]
+}

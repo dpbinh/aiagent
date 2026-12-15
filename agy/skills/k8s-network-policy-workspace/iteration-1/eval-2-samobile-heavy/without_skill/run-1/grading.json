@@ -1,0 +1,54 @@
+{
+  "eval_id": 2,
+  "config": "without_skill",
+  "expectations": [
+    {
+      "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+      "passed": true,
+      "evidence": "kind+apiVersion present"
+    },
+    {
+      "text": "Target namespace is nprod-green-dev-homex",
+      "passed": true,
+      "evidence": "namespace found"
+    },
+    {
+      "text": "Allows Oracle DB on port 1521",
+      "passed": true,
+      "evidence": "oracle 1521 ok"
+    },
+    {
+      "text": "Allows Kafka brokers cpkafka01/02/03.vn00c1.vn.infra on port 9092",
+      "passed": true,
+      "evidence": "kafka 9092 ok"
+    },
+    {
+      "text": "Allows schema registry cpschemareg01/02.vn00c1.vn.infra on port 8081",
+      "passed": true,
+      "evidence": "schemareg 8081 ok"
+    },
+    {
+      "text": "Allows apitragop.dienmaycholon.io.vn on custom port 8090",
+      "passed": true,
+      "evidence": "8090 ok"
+    },
+    {
+      "text": "The 443/HTTPS egress block includes serverNames",
+      "passed": false,
+      "evidence": "no serverNames on 443"
+    },
+    {
+      "text": "Excludes internal cluster traffic (.svc.cluster.local and bare homex-* service names)",
+      "passed": true,
+      "evidence": "internal excluded"
+    }
+  ],
+  "pass_count": 7,
+  "total": 8,
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  }
+}

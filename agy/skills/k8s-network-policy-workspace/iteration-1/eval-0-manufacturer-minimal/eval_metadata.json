@@ -1,0 +1,13 @@
+{
+  "eval_id": 0,
+  "eval_name": "manufacturer-minimal",
+  "prompt": "Create a Cilium egress network policy for the homex-manufacturer-sync-job service in namespace nprod-green-dev-homex. Use its Spring Boot config at /Users/Binh.DangP1/works/codes/homex/homex-manufacturer-sync-job/src/main/resources/config/application.yml and application-dev.yml to find the outbound domains and ports. Write the policy as a .yml file named after the project.",
+  "assertions": [
+    "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+    "Target namespace is nprod-green-dev-homex",
+    "Allows Oracle DB dbhxvn_dev.hcnet.vn on port 1521",
+    "Allows prc.vn00c1.vn.infra on port 443",
+    "The 443/HTTPS egress block includes serverNames for TLS/SNI",
+    "Contains no internal hosts (.svc.cluster.local, bare service names, or localhost)"
+  ]
+}

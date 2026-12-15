@@ -1,0 +1,119 @@
+{
+  "name": "PricingCard",
+  "type": "FRAME",
+  "layoutMode": "VERTICAL",
+  "itemSpacing": 18,
+  "paddingTop": 26,
+  "paddingRight": 22,
+  "paddingBottom": 26,
+  "paddingLeft": 22,
+  "absoluteBoundingBox": { "width": 342, "height": 318 },
+  "fills": [{ "type": "SOLID", "color": { "r": 0.9804, "g": 0.9843, "b": 0.9922 }, "opacity": 1 }],
+  "strokes": [{ "type": "SOLID", "color": { "r": 0.8471, "g": 0.8706, "b": 0.9137 }, "opacity": 1 }],
+  "strokeWeight": 1.5,
+  "cornerRadius": 14,
+  "effects": [
+    {
+      "type": "DROP_SHADOW",
+      "color": { "r": 0.0588, "g": 0.0902, "b": 0.1647, "a": 0.06 },
+      "offset": { "x": 0, "y": 4 },
+      "radius": 12
+    }
+  ],
+  "children": [
+    {
+      "name": "PlanTitle",
+      "type": "TEXT",
+      "characters": "Starter Plan",
+      "style": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": 17,
+        "fontWeight": 600,
+        "lineHeightPx": 23,
+        "letterSpacing": -0.2
+      },
+      "fills": [{ "type": "SOLID", "color": { "r": 0.0706, "g": 0.0941, "b": 0.149 }, "opacity": 1 }]
+    },
+    {
+      "name": "PriceRow",
+      "type": "FRAME",
+      "layoutMode": "HORIZONTAL",
+      "itemSpacing": 6,
+      "counterAxisAlignItems": "BASELINE",
+      "children": [
+        {
+          "name": "Amount",
+          "type": "TEXT",
+          "characters": "$29",
+          "style": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": 34,
+            "fontWeight": 700,
+            "lineHeightPx": 40
+          },
+          "fills": [{ "type": "SOLID", "color": { "r": 0.0706, "g": 0.0941, "b": 0.149 }, "opacity": 1 }]
+        },
+        {
+          "name": "Period",
+          "type": "TEXT",
+          "characters": "/month",
+          "style": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": 13,
+            "fontWeight": 400,
+            "lineHeightPx": 18
+          },
+          "fills": [{ "type": "SOLID", "color": { "r": 0.3608, "g": 0.3922, "b": 0.4392 }, "opacity": 1 }]
+        }
+      ]
+    },
+    {
+      "name": "FeatureList",
+      "type": "FRAME",
+      "layoutMode": "VERTICAL",
+      "itemSpacing": 10,
+      "children": [
+        {
+          "name": "Feature1",
+          "type": "TEXT",
+          "characters": "• Up to 3 team members",
+          "style": { "fontFamily": "Plus Jakarta Sans", "fontSize": 14, "fontWeight": 400, "lineHeightPx": 20 },
+          "fills": [{ "type": "SOLID", "color": { "r": 0.2196, "g": 0.2549, "b": 0.3216 }, "opacity": 1 }]
+        },
+        {
+          "name": "Feature2",
+          "type": "TEXT",
+          "characters": "• 10 GB cloud storage",
+          "style": { "fontFamily": "Plus Jakarta Sans", "fontSize": 14, "fontWeight": 400, "lineHeightPx": 20 },
+          "fills": [{ "type": "SOLID", "color": { "r": 0.2196, "g": 0.2549, "b": 0.3216 }, "opacity": 1 }]
+        },
+        {
+          "name": "Feature3",
+          "type": "TEXT",
+          "characters": "• Email support",
+          "style": { "fontFamily": "Plus Jakarta Sans", "fontSize": 14, "fontWeight": 400, "lineHeightPx": 20 },
+          "fills": [{ "type": "SOLID", "color": { "r": 0.2196, "g": 0.2549, "b": 0.3216 }, "opacity": 1 }]
+        }
+      ]
+    },
+    {
+      "name": "CtaButton",
+      "type": "FRAME",
+      "layoutMode": "HORIZONTAL",
+      "primaryAxisAlignItems": "CENTER",
+      "counterAxisAlignItems": "CENTER",
+      "absoluteBoundingBox": { "width": 298, "height": 44 },
+      "cornerRadius": 9,
+      "fills": [{ "type": "SOLID", "color": { "r": 0.1137, "g": 0.3059, "b": 0.8471 }, "opacity": 1 }],
+      "children": [
+        {
+          "name": "ButtonLabel",
+          "type": "TEXT",
+          "characters": "Choose Starter",
+          "style": { "fontFamily": "Plus Jakarta Sans", "fontSize": 14, "fontWeight": 600, "lineHeightPx": 20 },
+          "fills": [{ "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1 }, "opacity": 1 }]
+        }
+      ]
+    }
+  ]
+}

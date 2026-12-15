@@ -1,0 +1,29 @@
+{
+  "skill_name": "exact-design-to-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Hãy code component React + Tailwind CSS (file PricingCard.tsx) chính xác 100% theo file Figma JSON được cung cấp. Nếu có trạng thái nào không có trong design thì vẫn cứ tạo file với các thông số đã có và báo cáo rõ phần thiếu.",
+      "expected_output": "PricingCard.tsx using exact arbitrary Tailwind values matching every numeric dimension, padding, gap, border, radius, shadow, font, color, and verbatim text from pricing-card-figma.json, with zero invented UI elements or hover states, plus a Fidelity Report listing unspecified states.",
+      "files": [
+        "evals/files/pricing-card-figma.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Hãy viết HTML và CSS cho thanh promo banner chính xác tuyệt đối theo file spec đính kèm, không tự đoán thông số.",
+      "expected_output": "Agent pauses before coding (or refuses to guess), clearly lists every missing specification (font family, font size, font weight, text color, horizontal padding, icon/close button sizes & SVG assets, layout width) and asks the user to confirm/provide them.",
+      "files": [
+        "evals/files/banner-spec-partial.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Chuyển đổi file HTML/CSS tham chiếu đính kèm sang component React + Tailwind CSS (file StatusCard.tsx) đảm bảo giữ nguyên 100% hiển thị, không làm tròn kích thước hay màu sắc.",
+      "expected_output": "StatusCard.tsx preserving exact 316px width, asymmetric padding (14px 18px 16px 20px), exact hex colors, 11px border-radius, exact box-shadow, 11.5px badge font with 0.04em tracking, 7px green status dot, and verbatim Vietnamese copy, plus a Fidelity Report.",
+      "files": [
+        "evals/files/status-badge-card.html"
+      ]
+    }
+  ]
+}

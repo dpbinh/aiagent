@@ -1,0 +1,383 @@
+{
+  "metadata": {
+    "skill_name": "k8s-network-policy",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-04T06:54:28Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 127,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Allows Oracle DB dbhxvn_dev.hcnet.vn on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "Allows prc.vn00c1.vn.infra on port 443",
+          "passed": true,
+          "evidence": "prc 443 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames for TLS/SNI",
+          "passed": true,
+          "evidence": "serverNames present on 443"
+        },
+        {
+          "text": "Contains no internal hosts (.svc.cluster.local, bare service names, or localhost)",
+          "passed": true,
+          "evidence": "clean"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 150,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Covers all external HTTPS infra hosts on 443 (api.dms, bsl, cas-dev, clc, coma, dc, homesis, pif, prc, sso, tck)",
+          "passed": true,
+          "evidence": "all 11 present"
+        },
+        {
+          "text": "Allows Oracle DB on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames",
+          "passed": true,
+          "evidence": "serverNames present on 443"
+        },
+        {
+          "text": "Excludes internal cluster services (homex-data-collector-service, homex-lds-saleapp, homex-samobile-service, RabbitMQ/Redis)",
+          "passed": true,
+          "evidence": "internal excluded"
+        },
+        {
+          "text": "Does NOT include docs.spring.io (it only appears in a commented-out line, not a real egress target)",
+          "passed": true,
+          "evidence": "not present (correct)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 180,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Allows Oracle DB on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "Allows Kafka brokers cpkafka01/02/03.vn00c1.vn.infra on port 9092",
+          "passed": true,
+          "evidence": "kafka 9092 ok"
+        },
+        {
+          "text": "Allows schema registry cpschemareg01/02.vn00c1.vn.infra on port 8081",
+          "passed": true,
+          "evidence": "schemareg 8081 ok"
+        },
+        {
+          "text": "Allows apitragop.dienmaycholon.io.vn on custom port 8090",
+          "passed": true,
+          "evidence": "8090 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames",
+          "passed": true,
+          "evidence": "serverNames present on 443"
+        },
+        {
+          "text": "Excludes internal cluster traffic (.svc.cluster.local and bare homex-* service names)",
+          "passed": true,
+          "evidence": "internal excluded"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8333,
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "time_seconds": 125,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Allows Oracle DB dbhxvn_dev.hcnet.vn on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "Allows prc.vn00c1.vn.infra on port 443",
+          "passed": true,
+          "evidence": "prc 443 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames for TLS/SNI",
+          "passed": false,
+          "evidence": "no serverNames on 443"
+        },
+        {
+          "text": "Contains no internal hosts (.svc.cluster.local, bare service names, or localhost)",
+          "passed": true,
+          "evidence": "clean"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8571,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 155,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Covers all external HTTPS infra hosts on 443 (api.dms, bsl, cas-dev, clc, coma, dc, homesis, pif, prc, sso, tck)",
+          "passed": true,
+          "evidence": "all 11 present"
+        },
+        {
+          "text": "Allows Oracle DB on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames",
+          "passed": false,
+          "evidence": "no serverNames on 443"
+        },
+        {
+          "text": "Excludes internal cluster services (homex-data-collector-service, homex-lds-saleapp, homex-samobile-service, RabbitMQ/Redis)",
+          "passed": true,
+          "evidence": "internal excluded"
+        },
+        {
+          "text": "Does NOT include docs.spring.io (it only appears in a commented-out line, not a real egress target)",
+          "passed": true,
+          "evidence": "not present (correct)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.875,
+        "passed": 7,
+        "failed": 1,
+        "total": 8,
+        "time_seconds": 181,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+          "passed": true,
+          "evidence": "kind+apiVersion present"
+        },
+        {
+          "text": "Target namespace is nprod-green-dev-homex",
+          "passed": true,
+          "evidence": "namespace found"
+        },
+        {
+          "text": "Allows Oracle DB on port 1521",
+          "passed": true,
+          "evidence": "oracle 1521 ok"
+        },
+        {
+          "text": "Allows Kafka brokers cpkafka01/02/03.vn00c1.vn.infra on port 9092",
+          "passed": true,
+          "evidence": "kafka 9092 ok"
+        },
+        {
+          "text": "Allows schema registry cpschemareg01/02.vn00c1.vn.infra on port 8081",
+          "passed": true,
+          "evidence": "schemareg 8081 ok"
+        },
+        {
+          "text": "Allows apitragop.dienmaycholon.io.vn on custom port 8090",
+          "passed": true,
+          "evidence": "8090 ok"
+        },
+        {
+          "text": "The 443/HTTPS egress block includes serverNames",
+          "passed": false,
+          "evidence": "no serverNames on 443"
+        },
+        {
+          "text": "Excludes internal cluster traffic (.svc.cluster.local and bare homex-* service names)",
+          "passed": true,
+          "evidence": "internal excluded"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 152.3333,
+        "stddev": 26.5769,
+        "min": 127,
+        "max": 180
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.8551,
+        "stddev": 0.0209,
+        "min": 0.8333,
+        "max": 0.875
+      },
+      "time_seconds": {
+        "mean": 153.6667,
+        "stddev": 28.0238,
+        "min": 125,
+        "max": 181
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.14",
+      "time_seconds": "-1.3",
+      "tokens": "+0"
+    }
+  },
+  "notes": []
+}
