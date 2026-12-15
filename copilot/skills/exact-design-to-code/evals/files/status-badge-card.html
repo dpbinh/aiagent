@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; }
+    .status-card {
+      width: 316px;
+      padding: 14px 18px 16px 20px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.07);
+      font-family: 'Inter', sans-serif;
+    }
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 9px;
+      background-color: #DCFCE7;
+      color: #15803D;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+    }
+    .status-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #16A34A;
+      display: inline-block;
+    }
+    .status-time {
+      font-size: 12px;
+      color: #64748B;
+      line-height: 16px;
+    }
+    .status-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 21px;
+      color: #0F172A;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-card">
+    <div class="status-header">
+      <span class="status-badge">Đang hoạt động</span>
+      <span class="status-time">Cập nhật lúc 14:30</span>
+    </div>
+    <p class="status-title">Chi nhánh Quận 1 — Quầy lễ tân</p>
+  </div>
+</body>
+</html>
