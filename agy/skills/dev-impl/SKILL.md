@@ -13,7 +13,7 @@ Execute plan with quality review and summary using **sub-agent isolation** per p
 
 | Mode | Trigger | Behavior |
 |------|---------|----------|
-| Normal | Default | Run all phases continuously without pausing between them; stop only on Blocked/error. Confirms before Stage 2 Quality Review |
+| Normal | Default | Run all stages (Implementation → Quality Review → Summary → Commit & Push) continuously without pausing between phases or stages; stop only on Blocked/error |
 | YOLO | "yolo" in input | Same as Normal (kept for backward compatibility) |
 
 ---
@@ -24,7 +24,8 @@ Execute plan with quality review and summary using **sub-agent isolation** per p
 - **Follow the plan** - reference context.md and phase files
 - **Update progress** - keep progress.md current
 - **Sub-agent isolation** - Each phase runs in separate context
-- **Never stop between phases**: after a phase completes, immediately start the next one in the same turn. Do not ask "Proceed?", do not end the turn, do not wait for user input. Only stop on Blocked/error, or at the Stage 2 confirmation
+- **Never stop between phases or stages**: run continuously from Stage 1 through Stage 3 and final commit & push without pausing. Do not ask "Proceed?", do not pause before Quality Review, do not end the turn waiting for user input. Only stop on Blocked/error
+- **Single commit & push at the end**: do NOT commit after each phase or stage. Commit and push once after all stages (Implementation, Quality Review, Summary) are complete
 
 ---
 
@@ -127,8 +128,7 @@ Extract from response: `files_created`, `files_modified`, `steps_completed`
 After agent completes:
 - **Update progress.md**: mark phase as "Completed" with timestamp
 - **Update plan.md**: check off objectives/success criteria achieved by this phase
-- **Git commit** `Phase X: [phase title]` (init git if not configured)
-- **Track commit**: Add commit hash to the phase table in progress.md
+- **Do NOT commit**: defer all git commits until final completion (Stage 3)
 
 ### 1.4: Phase Completion
 
@@ -164,10 +164,10 @@ For each phase (in order: 01 → 02 → ...):
 **After ALL implementation phases complete.**
 **"## Quality Review" section doesn't present in progress.md.**
 
-**→ Pause for confirmation (ALWAYS, even in YOLO mode)** before starting Quality Review.
+**→ Proceed automatically without pausing** as soon as all Stage 1 phases complete.
 
 ### 2.1: Review Scope
-Review all Stage 1 changes via `git diff` or commits tracked in progress.md.
+Review all Stage 1 changes via `git diff` (and `git status` for untracked files).
 
 ### 2.2: Launch 3 Review Agents
 
@@ -175,19 +175,11 @@ Review all Stage 1 changes via `git diff` or commits tracked in progress.md.
 2. **Correctness** - logic errors, edge cases, side effect, security?
 3. **Conventions** - follows patterns, consistent?
 
-### 2.3: Present Findings
+### 2.3: Triage Findings
 
-Categorize: Critical (must fix), High (recommend), Medium/Low (optional)
+Categorize: Critical (must fix), High (recommend), Medium/Low (optional).
 
-**Use `AskUserQuestion` tool** to get user decision:
-```
-Question: "What issues should be fixed?"
-Options:
-- "Fix all issues (Recommended)" - Address everything found
-- "Fix critical and high only" - Skip medium/low priority
-- "Fix critical only" - Minimum required fixes
-- "Skip fixes" - Proceed without fixing
-```
+**Do NOT pause or ask for confirmation.** Automatically proceed to 2.4 to fix all Critical and High issues (and straightforward low-risk Medium/Low issues); document any deferred Medium/Low items in `progress.md`. If no issues are found, skip 2.4 and proceed immediately to Stage 3.
 
 ### 2.4: Fix Issues
 
@@ -240,7 +232,8 @@ For each issue (in priority order: Critical → High → Medium → Low):
 
 #### Post-Fix
 - Document deferred items in progress.md
-- **Git commit** `Stage Review: Quality review` after all fixes
+- **Do NOT commit**: defer git commit until Stage 3 final completion
+- Immediately proceed to Stage 3 without pausing
 
 ---
 
@@ -260,21 +253,22 @@ For each issue (in priority order: Critical → High → Medium → Low):
 - **Update plan.md**: mark all objectives/success criteria as complete `[x]`
 - **Update progress.md**: mark all phases completed and add final notes
 
-### 3.3: Final Report
+### 3.3: Commit and Push
+After all stages (Implementation, Quality Review, Summary) are complete:
+- **Stage all changes** (init git if not configured)
+- **Single Git commit**: commit all implementation, review fixes, and plan updates together with a clear message summarizing the feature/plan
+- **Push to remote**: run `git push` (or `git push -u origin <branch>` if upstream is not set)
+- Include the final commit hash in the Final Report (do not modify files after committing so the working tree stays clean)
 
-**Normal mode**:
-```
-Complete: {n} phases | {files} files changed | Quality review done
-Next: /dev:test .plans/[folder]
-```
+### 3.4: Final Report
 
-**YOLO mode**:
 ```
-YOLO Complete:
+Complete:
 - Plan: .plans/{folder}
 - Phases: {n} completed
 - Files: {created} created | {modified} modified
 - Quality: {issues fixed} issues fixed
+- Commit: {commit_hash} (pushed to {branch})
 - Next: /dev-test .plans/[folder]
 ```
 
@@ -298,7 +292,8 @@ If issues occur:
 | Keep agent conversation | Extract summary only |
 | Read phase files in orchestrator | Let agents read |
 | Run implementation in main context | Use sub-agents |
-| Stop/ask "Proceed?" between phases | Continue automatically to the next phase |
+| Stop/ask for confirmation between phases or stages | Run continuously from Stage 1 through Stage 3 and commit/push |
+| Commit after each phase or stage | Commit and push once after all stages are complete |
 
 ---
 
