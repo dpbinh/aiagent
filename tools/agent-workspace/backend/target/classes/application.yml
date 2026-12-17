@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: agent-workspace-backend
+  threads:
+    virtual:
+      enabled: true
+  mongodb:
+    uri: ${SPRING_DATA_MONGODB_URI:${MONGODB_URI:mongodb://localhost:27017/agent_workspace}}
+  data:
+    mongodb:
+      auto-index-creation: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+app:
+  workspace:
+    root: ${WORKSPACE_ROOT:/workspaces}
+  sandbox:
+    http-url: ${SANDBOX_BRIDGE_URL:http://localhost:7070}
+    ws-url: ${SANDBOX_BRIDGE_WS_URL:ws://localhost:7070}
+  agent:
+    provider: ${AGENT_PROVIDER:ANTIGRAVITY}
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173

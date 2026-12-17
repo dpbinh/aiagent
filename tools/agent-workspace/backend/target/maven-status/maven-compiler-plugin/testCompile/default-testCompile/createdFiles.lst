@@ -1,0 +1,17 @@
+com/agentworkspace/repository/application/RepositoryServiceTest.class
+com/agentworkspace/repository/api/RepositoryControllerTest.class
+com/agentworkspace/agent/acp/AcpJsonRpcClientTest$2.class
+com/agentworkspace/session/application/SessionManagerTest$Check.class
+com/agentworkspace/session/application/SessionReconcilerTest.class
+com/agentworkspace/task/application/TaskServiceTest.class
+com/agentworkspace/session/application/SessionManagerTest.class
+com/agentworkspace/settings/api/SettingsControllerTest.class
+com/agentworkspace/task/domain/TaskTransitionPolicyTest.class
+com/agentworkspace/task/api/TaskControllerTest.class
+com/agentworkspace/agent/acp/AcpJsonRpcClientTest.class
+com/agentworkspace/session/api/SessionControllerTest.class
+com/agentworkspace/workspace/GitWorktreeServiceTest.class
+com/agentworkspace/event/realtime/RealtimeGatewayTest.class
+com/agentworkspace/event/EventServiceTest.class
+com/agentworkspace/agent/acp/AcpJsonRpcClientTest$1.class
+com/agentworkspace/common/counter/SequenceCounterServiceTest.class

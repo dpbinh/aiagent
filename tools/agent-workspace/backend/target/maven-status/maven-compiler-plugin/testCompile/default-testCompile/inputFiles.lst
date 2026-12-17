@@ -1,0 +1,14 @@
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/agent/acp/AcpJsonRpcClientTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/common/counter/SequenceCounterServiceTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/event/EventServiceTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/event/realtime/RealtimeGatewayTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/repository/api/RepositoryControllerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/repository/application/RepositoryServiceTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/session/api/SessionControllerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/session/application/SessionManagerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/session/application/SessionReconcilerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/settings/api/SettingsControllerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/task/api/TaskControllerTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/task/application/TaskServiceTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/task/domain/TaskTransitionPolicyTest.java
+/Users/binhdang/works/AI/aiagent/tools/agent_workspace/backend/src/test/java/com/agentworkspace/workspace/GitWorktreeServiceTest.java

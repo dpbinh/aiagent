@@ -1,0 +1,37 @@
+services:
+  agent-sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agent-sandbox
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - BRIDGE_PORT=7070
+      - WORKSPACE_ROOT=/workspaces
+      - SANDBOX_CLI_CMD=agy
+      - AGENT_CLI_BIN=agy
+      - AGENT_CLI_ARGS=acp --stdio
+    volumes:
+      - agent-workspaces:/workspaces
+    networks:
+      - agent-workspace-net
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:7070/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  agent-workspace-net:
+    external: true
+
+volumes:
+  agent-workspaces:
+    external: true
