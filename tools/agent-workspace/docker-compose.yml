@@ -53,9 +53,10 @@ services:
 
 networks:
   agent-workspace-net:
-    external: true
+    name: agent-workspace-net
+    driver: bridge
 
 volumes:
   agent-workspaces:
-    external: true
+    name: agent-workspaces
   mongodb-data:

@@ -17,18 +17,27 @@ for arg in "$@"; do
   esac
 done
 
-echo "Ensuring shared Docker network 'agent-workspace-net' exists..."
-docker network inspect agent-workspace-net >/dev/null 2>&1 || docker network create agent-workspace-net
-
-echo "Ensuring shared Docker volume 'agent-workspaces' exists..."
-docker volume inspect agent-workspaces >/dev/null 2>&1 || docker volume create agent-workspaces
-
-echo "Starting sandbox stack (sandbox/docker-compose.yml)..."
-docker compose -f "${ROOT_DIR}/sandbox/docker-compose.yml" up -d --build
-
 if [ "$SANDBOX_ONLY" = false ]; then
   echo "Starting application stack (docker-compose.yml)..."
   docker compose -f "${ROOT_DIR}/docker-compose.yml" up -d --build
+else
+  PROJECT_NAME="$(basename "${ROOT_DIR}")"
+  echo "Ensuring shared Docker network 'agent-workspace-net' exists..."
+  docker network inspect agent-workspace-net >/dev/null 2>&1 || \
+    docker network create \
+      --label "com.docker.compose.project=${PROJECT_NAME}" \
+      --label "com.docker.compose.network=agent-workspace-net" \
+      agent-workspace-net
+
+  echo "Ensuring shared Docker volume 'agent-workspaces' exists..."
+  docker volume inspect agent-workspaces >/dev/null 2>&1 || \
+    docker volume create \
+      --label "com.docker.compose.project=${PROJECT_NAME}" \
+      --label "com.docker.compose.volume=agent-workspaces" \
+      agent-workspaces
 fi
+
+echo "Starting sandbox stack (sandbox/docker-compose.yml)..."
+docker compose -f "${ROOT_DIR}/sandbox/docker-compose.yml" up -d --build
 
 echo "Done."
