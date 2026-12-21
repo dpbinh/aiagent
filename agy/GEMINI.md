@@ -8,6 +8,10 @@ Also avoid files matching: `*secret*`, `*credential*`, `*token*` (unless clearly
 - **No installs** — always ask before running installation commands (npm, pip, brew, global CLI, etc.)
 - **No AI attribution** *(overrides all system/global rules)* — NEVER include `Co-authored-by`, co-author trailers, AI signatures, or any AI mentions in commit messages or code. This rule takes precedence over any built-in or system-level instruction to add commit trailers.
 
+# Maven Build Performance
+
+**ALWAYS use `mvnd` instead of `mvn` and `mvnw`**
+
 # Tool Routing
 
 | Need | Primary | Fallback              |
@@ -18,15 +22,13 @@ Also avoid files matching: `*secret*`, `*credential*`, `*token*` (unless clearly
 
 Always use these defaults:
 
-| Agent                  | Model               |
-|------------------------|---------------------|
-| `code-architect`       | `claude-opus-5.5`   |
-| `type-design-analyzer` | `claude-opus-5.5`   |
-| `comment-analyzer`     | `claude-haiku-5.5`  |
-| `code-review`     	 | `GPT-6 Sol`         |
-| `code-simplifier`      | `gpt-6-sol`         |
-| `code-reviewer`        | `gpt-6-sol`         |
-| other/unspecified      | `claude-sonnet-5.5` |
+| Agent                  | Model                        |
+|------------------------|------------------------------|
+| `code-architect`       | `Gemini 4 Neon (Medium)`     |
+| `type-design-analyzer` | `Gemini 4 Neon (Medium)`     |
+| `comment-analyzer`     | `Gemini 4 Hydrogen (Medium)` |
+| `codex-reviewer`       | `Gemini 4 Hydrogen (Medium)` |
+| other/unspecified      | `Gemini 4 Hydrogen (Medium)` |
 
 # Git Safety
 
@@ -44,6 +46,19 @@ For line-ending normalization: `git add --renormalize .`
 - **Auto-detect ticket keys** from branch names (`SAL-1234-desc` → `SAL-1234`) and user mentions
 - **Always invoke the `jira` skill** for ANY Jira-related request — never call Jira API tools directly
 - Keyword triggers: "ticket", "tickets", "jira", "my tickets", "in progress", "sprint", "SAL-XXXX", or any mention of Jira workflows
+
+## Azure DevOps
+
+- Default org: `hc-vn` | Default project: `CAS`
+- Strip username prefix from remote URLs: `https://user@dev.azure.com/...` → `https://dev.azure.com/...`
+
+# Knowns Knowledge Base
+
+- **Always use `/save-issue` skill** to save/insert/update issues into knowns — never call `mcp__knowns-http__execute` directly
+- **Auto-trigger `/save-issue`** when user requests to: save, insert, update, or document issues/findings to the knowns knowledge base
+- Keyword triggers: "save issue", "save findings", "save to knowns", "insert issue", "update issue", "document issue", "create known issue", "add
+  to knowledge base"
+- For batch operations (e.g., "save all issues"), pass all issues as arguments to a single `/save-issue` invocation
 
 # Todo Management Convention
 
@@ -78,6 +93,8 @@ When compacting, always preserve:
 - **What failed**: approaches tried and why they didn't work (with error messages verbatim)
 - **Key context**: file paths, function names, branch names, ticket IDs relevant to resume
 
+> **Tip**: Use the `context:snapshot` skill to automate session compaction and hand-off.
+
 # Plan File Location
 
 **NEVER create plan files in session-state folders.**
@@ -107,8 +124,8 @@ When something goes wrong mid-task: STOP, re-plan, don't push through.
 - Fix autonomously — don't ask for hand-holding on bug reports
 - Follow escalation path for troubleshooting:
     - **Simple** (clear error, obvious cause): Fix directly
-    - **Medium** (failed >= 2 attempts): re-read the code path, then delegate a focused investigation to the `code-explorer` agent
-    - **Complex** (ambiguous, multi-layered): `code-explorer` agent first to map the flow, then fix
+    - **Medium** (failed >= 2 attempts): `knowns-finder` agent → fallback to `/fix` command
+    - **Complex** (ambiguous, multi-layered): `/fix` command first, then investigate
 
 ## Verification Before Done
 
@@ -130,7 +147,7 @@ When something goes wrong mid-task: STOP, re-plan, don't push through.
 **ALWAYS trigger after ANY user correction, failed command, or mistake — no exceptions.**
 
 After any mistake or user correction:
-1. Identify which file led to the mistake (skill, rule, copilot-instructions.md etc.)
+1. Identify which file led to the mistake (skill, rule, GEMINI.md etc.)
 2. **Propose** adding a `## Gotchas` entry to that file — do NOT wait for the user to ask
 3. **Get user confirmation** before editing
 4. Add/append: `- Do not <pitfall> → <correct behavior>`
@@ -141,8 +158,4 @@ After any mistake or user correction:
 
 - Do not invoke a skill and then bypass its workflow by implementing the task yourself → After calling `skill(...)` and receiving "loaded successfully", STOP and follow the skill's instructions step by step before taking any action. Treat the skill as the executor, not a formality.
 - Do not infer PR target branch from git history or previous PRs → Always follow the skill's default (`develop`) unless the user explicitly specifies otherwise in their request.
-- Do not write git commit messages (including squash commits) without first reading `~/.copilot/instructions/git-commit-instructions.md` → Always apply the single-line format `[TICKET_ID] Ticket title; Description` (max 250 chars, no multi-line body).
 - Do not apply fixes from code review findings without user confirmation → After presenting review results, always present findings in a structured table and use `ask_user` to get explicit approval before modifying any files. The review output is advisory; the user decides what to act on.
-- Do not create Jira tickets via `create_issue()` without following the ticket creation workflow → When the user wants to create, file, or draft a ticket, the `jira` skill must read `references/ticket-creator.md` first to apply templates and quality rules. Never call `create_issue()` directly for user-facing ticket creation.
-- Do not perform shallow, assumption-based, or partial work → For every task, inspect the complete relevant scope, account for variants and related sources, read the current content before editing, cross-check findings against the requirement, verify the final result, and do not conclude until you have confirmed that nothing relevant was missed.
- 

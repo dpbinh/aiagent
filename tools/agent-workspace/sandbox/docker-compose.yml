@@ -14,13 +14,14 @@ services:
       - AGENT_CLI_ARGS=acp --stdio
     volumes:
       - agent-workspaces:/workspaces
+      - agent-sandbox-config:/home/agent/.gemini
     networks:
       - agent-workspace-net
     deploy:
       resources:
         limits:
           cpus: "2.0"
-          memory: 4G
+          memory: 1G
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:7070/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -35,3 +36,4 @@ networks:
 volumes:
   agent-workspaces:
     external: true
+  agent-sandbox-config:

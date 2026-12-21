@@ -7,7 +7,7 @@ RUN apt-get update \
 # Rename default UID/GID 1000 'node' user to 'agent'
 RUN groupmod -n agent node \
     && usermod -l agent -d /home/agent -m node \
-    && mkdir -p /home/agent/.local/bin /workspaces /app/bridge \
+    && mkdir -p /home/agent/.local/bin /home/agent/.gemini /workspaces /app/bridge \
     && chown -R agent:agent /home/agent /workspaces /app
 
 WORKDIR /app/bridge
@@ -20,6 +20,12 @@ ENV AGENT_CLI_BIN=agy
 ENV AGENT_CLI_ARGS="acp --stdio"
 
 USER agent
+
+# Install Antigravity CLI (agy) into /home/agent/.local/bin
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash \
+    && rm -rf /home/agent/.cache/antigravity \
+    && agy --version
+
 WORKDIR /workspaces
 
 EXPOSE 7070
