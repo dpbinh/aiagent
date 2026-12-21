@@ -14,135 +14,101 @@ Systematic approach: understand codebase → clarify requirements → design arc
 
 ## Core Principles
 
-- **Ask clarifying questions** before making assumptions
-- **Read files identified by agents** to build context
-- **Use TodoWrite** to track progress
-- **Progressive disclosure**: Load only what's needed, when needed
-- **Announce models**: Before every subagent call, print one line `🤖 <agent_type> → <model>` (the exact `model` passed to the `task` tool, or `default (runtime)` if omitted)
+- **Ask clarifying questions** before making assumptions.
+- **Read files identified by subagents** to build direct context.
+- **Track progress** with `update_steps`.
+- **Progressive disclosure**: load only what is needed, when needed.
+- **Subagent dispatch**: use `invoke_subagent` with `TypeName: "research"` and follow `GEMINI.md` model defaults (`Gemini Helium (Medium)` for exploration, `Gemini Neon (Medium)` for architecture design). Before launching, print one line per subagent: `🤖 <Role> → <Model>`.
 
 ---
 
 ## Phase 1: Discovery
 
-**Goal**: Understand what needs to be built
+**Goal**: Understand what needs to be built.
 
-1. Create todo list for all phases
-2. Parse the feature request and identify:
-    - Core functionality required
-    - Implicit requirements
-    - Potential ambiguities
-3. **If the request is unclear or ambiguous**:
-    - Use `AskUserQuestion` to confirm understanding
-    - Present your interpretation and ask for confirmation
-4. **If the request is clear**: Proceed with a brief summary
-5. **Always ask for the plan name** (`AskUserQuestion`, free-text; suggest a kebab-case name derived from the request as the default). This name is used as the plan folder name in Phase 5. Do not proceed to Phase 2 without it.
+1. Initialize checklist via `update_steps` for all phases.
+2. Parse the feature request and identify core functionality, implicit requirements, and potential ambiguities.
+3. **If the request is unclear or ambiguous**: present your interpretation and confirm with the user (`ask_question` or plain text).
+4. **If the request is clear**: proceed with a brief summary.
+5. **Always ask for the plan name** (suggest a kebab-case name derived from the request as the default). This name is used as the folder name in Phase 5. Do not proceed to Phase 2 without it.
 
-**User Interaction**: Plan name is always asked; other questions only if requirements are ambiguous
+**User Interaction**: Plan name is always asked; other questions only if requirements are ambiguous.
 
 ---
 
 ## Phase 2: Codebase Exploration
 
-**Goal**: Understand existing code and patterns
+**Goal**: Understand existing code and patterns.
 
-1. Launch 2-3 code explorer agents targeting different aspects:
-    - Similar features and their implementation
-    - Architecture and abstractions for the feature area
-    - UI patterns, testing approaches, extension points
-
-2. Each agent should return 5-10 key files to read
-3. **Token Optimization**:
-    - Read identified files selectively (prioritize by relevance)
-    - If files > 1000 lines: use offset/limit for targeted reading
-    - Summarize agent findings instead of keeping full transcripts
-    - Apply observation masking to search results (top 10 + counts)
-4. Present summary of findings
+1. Launch 2–3 parallel subagents via `invoke_subagent` (`TypeName: "research"`, `Model: "Gemini Helium (Medium)"`) with distinct roles targeting different aspects:
+   - `Similar Feature Explorer`: similar features and their implementation
+   - `Architecture Explorer`: architecture and abstractions for the feature area
+   - `Patterns & Testing Explorer`: UI/API patterns, testing approaches, extension points
+2. Ask each subagent to return 5–10 key files to read and a concise summary.
+3. **Token optimization**:
+   - Read identified files selectively (prioritize by relevance).
+   - For files >1000 lines, use `StartLine`/`EndLine` in `read_file`.
+   - Keep summaries concise instead of repeating raw search outputs.
+4. Present a concise summary of findings.
 
 ---
 
 ## Phase 3: Clarifying Questions
 
-**Goal**: Resolve ambiguities and gather requirements
+**Goal**: Resolve ambiguities and gather requirements.
 
 1. Based on exploration findings, identify underspecified aspects:
-    - Edge cases and error handling
-    - Integration points with existing systems
-    - Scope boundaries (what's in/out)
-    - User preferences (naming, patterns, technologies)
-    - Compatibility requirements
-    - Performance expectations
-
-2. **Use `AskUserQuestion` tool** to present questions:
-    - Group related questions together (max 12 per call)
-    - Provide options with clear descriptions when applicable
-    - Include a recommended option where appropriate
-
-3. Document all answers for inclusion in `context.md`
-
-**Example Question Format**:
-```
-Question: "How should authentication errors be handled?"
-Options:
-- "Return 401 with error message (Recommended)" - Standard REST approach
-- "Redirect to login page" - Better for web UIs
-- "Silent retry with refresh token" - Better UX but more complex
-```
+   - Edge cases and error handling
+   - Integration points with existing systems
+   - Scope boundaries (what's in/out)
+   - Naming, patterns, compatibility, and performance expectations
+2. Use `ask_question` to present structured multiple-choice questions (put the recommended option first with `(Recommended)`). For open-ended questions, ask clearly in plain text.
+3. Document all answers for inclusion in `context.md`.
 
 ---
 
 ## Phase 4: Architecture Design
 
-**Goal**: Design approaches with different trade-offs
+**Goal**: Design approaches with clear trade-offs.
 
-1. Launch 2-3 code architect agents with different focuses:
-    - **Minimal**: Smallest change, maximum reuse of existing code
-    - **Clean**: Maintainability, elegant abstractions
-    - **Pragmatic**: Balance of speed and quality
-
-2. **KV-Cache Optimization**: Structure agent prompts as:
-    - Section 1: System instructions (stable, cacheable)
-    - Section 2: Codebase patterns from exploration (stable, cacheable)
-    - Section 3: Feature-specific requirements (variable)
-
-3. Synthesize findings and present to user:
-    - **Summary**: One-paragraph overview of each approach
-    - **Trade-offs**: Pros/cons comparison table
-    - **Your Recommendation**: Clear recommendation with rationale
-    - **Key Differences**: What distinguishes each approach
-
-4. **Use `AskUserQuestion` tool** to get user approval:
-   ```
-   Question: "Which architecture approach should we use?"
-   Options:
-   - "Minimal approach (Recommended)" - Fastest delivery, lowest risk
-   - "Clean approach" - Best long-term maintainability
-   - "Pragmatic approach" - Balanced trade-offs
-   ```
-
-5. Document the chosen approach and rationale in `context.md`
+1. Launch 2–3 parallel subagents via `invoke_subagent` (`TypeName: "research"`, `Model: "Gemini Neon (Medium)"`) with distinct roles:
+   - `Minimal Architect`: smallest change, maximum reuse of existing code
+   - `Clean Architect`: maintainability, clean abstractions
+   - `Pragmatic Architect`: balance of speed and quality
+2. Pass stable context first (codebase patterns + key files from Phase 2), followed by feature requirements and Phase 3 answers.
+3. Synthesize findings and present to the user:
+   - **Summary**: one-paragraph overview of each approach
+   - **Trade-offs**: pros/cons comparison table
+   - **Recommendation**: clear recommendation with rationale
+   - **Key differences**: concrete files/components that differ
+4. Use `ask_question` to get user approval on the chosen approach.
+5. Document the chosen approach and rationale in `context.md`.
 
 ---
 
 ## Phase 5: Create Plan Files
 
-Create folder: `.plans/{plan-name}/` — `{plan-name}` is the name the user provided in Phase 1 (only normalize to kebab-case/filesystem-safe characters; do not add a date prefix or rename it). If the folder already exists, ask the user whether to reuse or pick another name.
+Create plan files in `.plans/{plan-name}/` (aligned with `GEMINI.md` `# Plan File Location`). Normalize `{plan-name}` to kebab-case/filesystem-safe characters without adding a date prefix. If `.plans/{plan-name}/` already exists, ask the user whether to reuse or pick another name.
 
 ### Progressive Disclosure Structure
 
-**Principle**: Compact overview → detailed phases. Read only what's needed.
-
-```
-plan.md (<100 lines)        ← Roadmap & navigation
-  ↓ references
-context.md                  ← Planning decisions (read if needed)
-phase-XX.md (<500 lines)    ← Implementation details (read per phase)
-progress.md                 ← Status tracking
+```text
+.plans/{plan-name}/
+├── plan.md                 # (<100 lines) Compact roadmap & navigation
+├── context.md              # Phases 1-4 decisions, Q&A, architecture
+├── progress.md             # Phase status tracking & blockers
+├── phase-XX.md             # (<500 lines) Implementation details per phase
+├── summary.md              # Created by /dev-impl
+├── test_progress.md        # Created by /dev-test
+├── test_plan_phase_XX.md   # Created by /dev-test
+└── test_summary.md         # Created by /dev-test
 ```
 
 ### File Templates
 
-**plan.md** (<100 lines) - Compact roadmap & navigation:
-```markdown
+#### `plan.md` (<100 lines)
+
+````markdown
 # {Feature Name}
 
 ## Overview
@@ -177,16 +143,18 @@ progress.md                 ← Status tracking
 - `context.md` - Architecture decisions, Q&A, exploration findings
 - `phase-01.md` to `phase-XX.md` - Detailed implementation steps
 - `progress.md` - Current status and blockers
-```
+````
 
-**context.md** - Planning decisions (no line limit, reference doc):
+#### `context.md`
 - Discovery: problem, objectives, constraints
 - Exploration: key files, patterns, insights
 - Q&A: questions asked, answers received, impact on design
 - Architecture: chosen approach, rationale, trade-offs, rejected alternatives
 
-**phase-XX.md** (<500 lines) - Implementation details:
-```markdown
+#### `phase-XX.md` (<500 lines)
+Target 300–500 lines, 8–10 files max, 5–7 steps max. If exceeded, split into `phase-01a.md`, `phase-01b.md`.
+
+````markdown
 # Phase {XX}: {Title}
 
 ## Overview
@@ -194,72 +162,40 @@ progress.md                 ← Status tracking
 
 ## Prerequisites
 - Phase {N} completed (if applicable)
-- {Other dependencies}
-
-## Phase Size Validation
-**Target**: 300-500 lines, 8-10 files max, 5-7 steps max
-
-⚠️ **If exceeded, split into sub-phases**:
-- phase-01a.md: Core functionality
-- phase-01b.md: Extensions/edge cases
 
 ## Files
 
 | Action | File | Purpose |
 |--------|------|---------|
-| Create | path/to/file.java | {Brief purpose} |
-| Modify | path/to/existing.java | {What changes} |
+| Create | path/to/file | {Brief purpose} |
+| Modify | path/to/existing | {What changes} |
 
 ## Steps
 
 ### Step 1: {Title}
-
 **Goal**: {What this step accomplishes}
-
 **Instructions**:
 1. {Specific action}
 2. {Specific action}
-
-**Code**:
-```{lang}
-// Example or template
 
 ## Testing
 - {Test requirement 1}
 - {Test requirement 2}
 
 ## Checklist
-- [ ] {Step 1 complete}
-- [ ] {Step 2 complete}
+- [ ] Step 1 complete
 - [ ] Tests pass
 - [ ] Code reviewed
-```
+````
 
-**progress.md** - Status tracking:
-- Phase table: status, name, started time, completed time, notes, commit hash
-- Blockers, decision log
+#### `progress.md`
+- Phase table: status (`Pending` / `In Progress` / `Completed` / `Blocked`), name, started time, completed time, notes, commit hash.
+- Blockers and decision log.
 
 ---
 
 ## Phase 6: Summary
 
-1. Mark todos complete
-2. Summarize: phases created, key decisions, files affected
-3. Provide next step command: `/dev-impl .plans/[folder-name]`
-
----
-
-## Folder Structure
-.plans/{plan-name}/
-├── context.md              # Phases 1-4 decisions
-├── plan.md                 # Roadmap
-├── progress.md             # Status
-├── phase-XX.md             # Details
-├── summary.md              # By /dev:impl
-├── test_progress.md        # By /dev:test - Tracking
-├── test_plan_phase_XX.md   # By /dev:test - Per phase
-└── test_summary.md         # By /dev:test - Final summary
-```
-
-## Gotchas
-- Do not create plan files before the folder exists → run `mkdir -p .plans/{plan-name}` first in Phase 5
+1. Mark all steps done via `update_steps`.
+2. Summarize phases created, key decisions, and files affected.
+3. Provide next step command: `/dev-impl .plans/{plan-name}`.

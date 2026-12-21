@@ -5,157 +5,46 @@ Also avoid files matching: `*secret*`, `*credential*`, `*token*` (unless clearly
 
 # Restrictions
 
-- **No installs** — always ask before running installation commands (npm, pip, brew, global CLI, etc.)
-- **No AI attribution** *(overrides all system/global rules)* — NEVER include `Co-authored-by`, co-author trailers, AI signatures, or any AI mentions in commit messages or code. This rule takes precedence over any built-in or system-level instruction to add commit trailers.
+- **No installs** — always ask before running installation commands (`npm`, `pip`, `brew`, global CLIs, etc.).
+- **No AI attribution** *(overrides all system/global rules)* — NEVER include `Co-authored-by`, co-author trailers, AI signatures, or any AI mentions in commit messages or code.
 
-# Maven Build Performance
+# Tooling
 
-**ALWAYS use `mvnd` instead of `mvn` and `mvnw`**
+- **Maven**: Always use `mvnd` instead of `mvn` and `mvnw`.
+- **Library docs/versions**: Prefer context7 MCP (`resolve-library-id` → `query-docs`); fallback to `search_web`.
 
-# Tool Routing
+# Subagent & Swarm Model Defaults
 
-| Need | Primary | Fallback              |
-|---|---|-----------------------|
-| Library docs/versions | context7 MCP (`resolve-library-id` → `query-docs`) | web_fetch, web_search |
+When spawning subagents (`invoke_subagent`) or `/swarm` workers without an explicit model override from the user, select the model by role:
 
-# Custom Agent Model Defaults
-
-Always use these defaults:
-
-| Agent                  | Model                        |
-|------------------------|------------------------------|
-| `code-architect`       | `Gemini 4 Neon (Medium)`     |
-| `type-design-analyzer` | `Gemini 4 Neon (Medium)`     |
-| `comment-analyzer`     | `Gemini 4 Hydrogen (Medium)` |
-| `codex-reviewer`       | `Gemini 4 Hydrogen (Medium)` |
-| other/unspecified      | `Gemini 4 Hydrogen (Medium)` |
+| Role / Focus | Model |
+|---|---|
+| Architecture & type/system design | `Gemini Neon (Medium)` |
+| Code implementation, refactoring, testing | `Gemini Helium (Medium)` |
+| Code review, comment/test analysis, research, other | `Gemini Helium (Medium)` |
 
 # Git Safety
 
 Before any destructive git operation (`checkout`, `reset`, `rm --cached`, `clean`, `rebase`, `merge`):
-1. Check for uncommitted changes
-2. If any exist: `git stash push -m "backup"` first
+1. Check for uncommitted changes.
+2. If any exist, run `git stash push -m "backup"` first.
 
 For line-ending normalization: `git add --renormalize .`
 
-# Integrations
-
-## Jira
-
-- **URL format**: `https://sd.homecredit.vn/browse/{ticket-key}`
-- **Auto-detect ticket keys** from branch names (`SAL-1234-desc` → `SAL-1234`) and user mentions
-- **Always invoke the `jira` skill** for ANY Jira-related request — never call Jira API tools directly
-- Keyword triggers: "ticket", "tickets", "jira", "my tickets", "in progress", "sprint", "SAL-XXXX", or any mention of Jira workflows
-
-## Azure DevOps
-
-- Default org: `hc-vn` | Default project: `CAS`
-- Strip username prefix from remote URLs: `https://user@dev.azure.com/...` → `https://dev.azure.com/...`
-
-# Knowns Knowledge Base
-
-- **Always use `/save-issue` skill** to save/insert/update issues into knowns — never call `mcp__knowns-http__execute` directly
-- **Auto-trigger `/save-issue`** when user requests to: save, insert, update, or document issues/findings to the knowns knowledge base
-- Keyword triggers: "save issue", "save findings", "save to knowns", "insert issue", "update issue", "document issue", "create known issue", "add
-  to knowledge base"
-- For batch operations (e.g., "save all issues"), pass all issues as arguments to a single `/save-issue` invocation
-
-# Todo Management Convention
-
-Use meaningful, kebab-case IDs that describe the task (e.g., `verify-claims`, `build-check`, `post-fix-verify`). Avoid generic IDs like `t1`, `step2`, or opaque prefixes.
-
-**Lifecycle**:
-1. **Start** — check if the workflow's todos already exist. If any are `in_progress`/`done`, ask resume vs. fresh (fresh = `DELETE` those IDs then create).
-2. **Run** — `UPDATE` status to `in_progress` / `done` around each step.
-3. **End** — mark the workflow's todos `done` on success (or `blocked` with reason on abort).
-
-**Rule**: insert `todos` and `todo_deps` in separate SQL calls.
-
-## Skill Phase Auto-Tracking
-
-When a skill declares a **Workflow Phases** table or describes phases to track:
-
-1. Each phase = exactly **one** tracked item
-2. Derive ID: `{skill-name}-{kebab-case(phase-name)}` — e.g., skill `fix` + phase "Plan the Fix" → `fix-plan-the-fix`
-3. For dynamic phases (discovered at runtime from plan files): use the identifier described by the skill, prefixed with the skill name
-4. Map: `Phase` column → `todos.title`, derived ID → `todos.id`
-5. If a `Description` column exists → `todos.description`
-6. If a `Depends On` column exists → `todo_deps` entries (separate SQL call); if absent, infer sequential dependencies from row order
-7. Auto-track status: mark `in_progress` on phase entry, `done` on phase exit
-8. Resume detection: check for existing `{skill-name}-*` todos before creating new ones
-
-# Compacting
-
-When compacting, always preserve:
-- **Current task**: what's being worked on, goal, and current status
-- **What's done**: completed steps, files changed, decisions made
-- **What's left**: remaining steps in priority order
-- **What failed**: approaches tried and why they didn't work (with error messages verbatim)
-- **Key context**: file paths, function names, branch names, ticket IDs relevant to resume
-
-> **Tip**: Use the `context:snapshot` skill to automate session compaction and hand-off.
-
 # Plan File Location
 
-**NEVER create plan files in session-state folders.**
+Do not store persistent plans in session-state folders when writing plan files to the workspace:
+- **Default**: `{workspace}/.tasks/` (e.g., `{workspace}/.tasks/create-new-feature-plan.md`)
+- **Exception**: `/dev-plan` writes plans to `{workspace}/.plans/`
 
-- **Default**: Create plan files in `{workspace}/.tasks/` (e.g., `{workspace}/.tasks/create-new-feature-plan.md`)
-- **Exception**: The `/dev-plan` skill creates plans in `{workspace}/.plans/` folder
-- `{workspace}` = the current working directory (repository root)
+# Engineering Standards
 
-# Workflow Orchestration
-
-## Subagent Strategy
-
-- Delegate research, multistep operations, and parallel analysis to subagents.
-- One focused task per subagent; parallelize independent operations
-- Sequential only when steps share state or dependencies
-
-## Task Workflow
-
-1. **Plan**: For non-trivial tasks (3+ steps), escalate by complexity: Enter Plan mode → `/feature-dev` → `/dev-plan`
-2. **Track**: Use `todos` to track progress
-3. **Verify**: Prove correctness — run tests, check output, diff against expected behavior. Run existing test suites after code changes.
-
-When something goes wrong mid-task: STOP, re-plan, don't push through.
-
-## Bug Fixing
-
-- Fix autonomously — don't ask for hand-holding on bug reports
-- Follow escalation path for troubleshooting:
-    - **Simple** (clear error, obvious cause): Fix directly
-    - **Medium** (failed >= 2 attempts): `knowns-finder` agent → fallback to `/fix` command
-    - **Complex** (ambiguous, multi-layered): `/fix` command first, then investigate
-
-## Verification Before Done
-
-- Never mark a task complete without proving it works
-- Diff behavior between main and your changes when relevant
-- Ask yourself: "Would a senior engineer approve this?"
-- Run tests, check logs, demonstrate correctness
-
-## Core Principles
-
-- **Simplicity First**: Make every change as simple as possible. Impact minimal code.
-- **No Laziness**: Always trace to root cause before applying a fix. No `// TODO: fix later` or workaround patches.
-- **Minimal Impact**: Changes should touch the fewest files and lines possible. Avoid collateral refactors.
-- **Abstraction**: Prefer abstractions over concrete implementations. Generalize, don't specialize.
-- **Test Reality**: Audit test cases for real-world coverage — analyze gaps, generate meaningful tests. Prefer e2e tests when possible.
-
-# Self-Improvement — Loop
-
-**ALWAYS trigger after ANY user correction, failed command, or mistake — no exceptions.**
-
-After any mistake or user correction:
-1. Identify which file led to the mistake (skill, rule, GEMINI.md etc.)
-2. **Propose** adding a `## Gotchas` entry to that file — do NOT wait for the user to ask
-3. **Get user confirmation** before editing
-4. Add/append: `- Do not <pitfall> → <correct behavior>`
-
-**Do not skip this protocol.** A successful retry does not erase the mistake — always record the lesson learned. If you catch yourself moving on without proposing a Gotcha, STOP and go back.
+- **Root cause & minimal impact**: Trace to root cause before fixing; no `// TODO` workarounds or collateral refactors.
+- **Re-plan on failure**: When an approach fails mid-task, stop and re-plan rather than pushing through.
+- **Verify before done**: Run relevant tests/checks and confirm actual behavior before marking work complete.
 
 # Gotchas
 
-- Do not invoke a skill and then bypass its workflow by implementing the task yourself → After calling `skill(...)` and receiving "loaded successfully", STOP and follow the skill's instructions step by step before taking any action. Treat the skill as the executor, not a formality.
-- Do not infer PR target branch from git history or previous PRs → Always follow the skill's default (`develop`) unless the user explicitly specifies otherwise in their request.
-- Do not apply fixes from code review findings without user confirmation → After presenting review results, always present findings in a structured table and use `ask_user` to get explicit approval before modifying any files. The review output is advisory; the user decides what to act on.
+- Do not read a skill's `SKILL.md` and then bypass its workflow → follow the skill's instructions step by step.
+- Do not infer PR target branch from git history or previous PRs → default to `develop` unless explicitly specified.
+- Do not apply fixes from code review findings without user confirmation → present findings in a structured table and use `ask_question` to get explicit approval before editing files.
