@@ -1,0 +1,67 @@
+# appwiki service mapping. The table key is the subdomain: [services.release] -> http://release.localhost
+#   port      host port published by the container (required)
+#   container optional, display only (auto-filled from podman by port)
+#   title     optional display name
+#   kind      "web" (default) or "api"
+# Containers with published TCP ports that are not listed here are auto-detected.
+
+ignore_containers = ["appwiki-caddy"]
+# Non-HTTP ports skipped by auto-detection (redis, AMQP).
+ignore_ports = [6379, 5672]
+
+[services.release]
+title = "Release Workflow"
+port = 8000
+
+[services.hubble]
+title = "Hubble Collector"
+port = 8765
+
+[services.redis-ui]
+title = "Redis Browser"
+port = 4567
+
+[services.rabbitmq]
+title = "RabbitMQ Management"
+port = 15672
+
+[services.s3ui]
+title = "S3 UI"
+port = 9001
+
+[services.playwright]
+title = "Playwright Server"
+port = 3000
+kind = "api"
+
+[services.ado-mcp]
+title = "Azure DevOps MCP"
+port = 8004
+kind = "api"
+
+[services.jira-mcp]
+title = "Jira MCP"
+port = 8002
+kind = "api"
+
+[services.oracle-mcp]
+title = "Oracle MCP"
+port = 8003
+kind = "api"
+
+[services.loki-mcp]
+title = "Loki MCP"
+port = 8001
+kind = "api"
+
+[services.n8n]
+title = "n8n Workflow Automation"
+port = 5678
+
+[services.pr-review]
+title = "PR Review Sandbox"
+port = 3010
+
+[services.sdlc]
+title = "Agentic SDLC Control Plane"
+port = 7070

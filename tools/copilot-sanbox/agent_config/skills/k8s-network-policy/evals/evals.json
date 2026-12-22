@@ -1,0 +1,53 @@
+{
+  "skill_name": "k8s-network-policy",
+  "evals": [
+    {
+      "id": 0,
+      "name": "manufacturer-minimal",
+      "prompt": "Create a Cilium egress network policy for the homex-manufacturer-sync-job service in namespace nprod-green-dev-homex. Use its Spring Boot config at /Users/Binh.DangP1/works/codes/homex/homex-manufacturer-sync-job/src/main/resources/config/application.yml and application-dev.yml to find the outbound domains and ports. Write the policy as a .yml file named after the project.",
+      "expected_output": "An egress CiliumNetworkPolicy yml covering the service's external FQDNs/ports, excluding internal cluster traffic",
+      "files": [],
+      "assertions": [
+        "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+        "Target namespace is nprod-green-dev-homex",
+        "Allows Oracle DB dbhxvn_dev.hcnet.vn on port 1521",
+        "Allows prc.vn00c1.vn.infra on port 443",
+        "The 443/HTTPS egress block includes serverNames for TLS/SNI",
+        "Contains no internal hosts (.svc.cluster.local, bare service names, or localhost)"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "contract-skip-internal",
+      "prompt": "I need a network policy to lock down egress for homex-contract-mngt (namespace nprod-green-dev-homex). Figure out what external domains and ports it calls from /Users/Binh.DangP1/works/codes/homex/homex-contract-mngt/src/main/resources/config/application.yml and application-dev.yml, and generate the CiliumNetworkPolicy allow-list as a yml file named for the project.",
+      "expected_output": "An egress CiliumNetworkPolicy yml covering the service's external FQDNs/ports, excluding internal cluster traffic",
+      "files": [],
+      "assertions": [
+        "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+        "Target namespace is nprod-green-dev-homex",
+        "Covers all external HTTPS infra hosts on 443 (api.dms, bsl, cas-dev, clc, coma, dc, homesis, pif, prc, sso, tck)",
+        "Allows Oracle DB on port 1521",
+        "The 443/HTTPS egress block includes serverNames",
+        "Excludes internal cluster services (homex-data-collector-service, homex-lds-saleapp, homex-samobile-service, RabbitMQ/Redis)",
+        "Does NOT include docs.spring.io (it only appears in a commented-out line, not a real egress target)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "samobile-heavy",
+      "prompt": "Build the egress network policy for samobile-service in namespace nprod-green-dev-homex. Its outbound dependencies are defined in /Users/Binh.DangP1/works/codes/homex/samobile-service/src/main/resources/config/application.yml and application-dev.yml. Produce a CiliumNetworkPolicy that allows all the external FQDNs/ports it needs, written to a yml file named after the project.",
+      "expected_output": "An egress CiliumNetworkPolicy yml covering the service's external FQDNs/ports, excluding internal cluster traffic",
+      "files": [],
+      "assertions": [
+        "Valid CiliumNetworkPolicy (kind: CiliumNetworkPolicy, apiVersion: cilium.io/v2)",
+        "Target namespace is nprod-green-dev-homex",
+        "Allows Oracle DB on port 1521",
+        "Allows Kafka brokers cpkafka01/02/03.vn00c1.vn.infra on port 9092",
+        "Allows schema registry cpschemareg01/02.vn00c1.vn.infra on port 8081",
+        "Allows apitragop.dienmaycholon.io.vn on custom port 8090",
+        "The 443/HTTPS egress block includes serverNames",
+        "Excludes internal cluster traffic (.svc.cluster.local and bare homex-* service names)"
+      ]
+    }
+  ]
+}

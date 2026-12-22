@@ -1,0 +1,145 @@
+[
+  {
+    "name": "ado-mcp",
+    "title": "Azure DevOps MCP",
+    "kind": "api",
+    "port": 8004,
+    "container": "azure-devops-mcp",
+    "image": "localhost/azure-devops-mcp:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://ado-mcp.localhost:8080"
+  },
+  {
+    "name": "jira-mcp",
+    "title": "Jira MCP",
+    "kind": "api",
+    "port": 8002,
+    "container": "jira-mcp",
+    "image": "localhost/jira-mcp:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://jira-mcp.localhost:8080"
+  },
+  {
+    "name": "loki-mcp",
+    "title": "Loki MCP",
+    "kind": "api",
+    "port": 8001,
+    "container": "loki-mcp",
+    "image": "localhost/loki-mcp:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://loki-mcp.localhost:8080"
+  },
+  {
+    "name": "oracle-mcp",
+    "title": "Oracle MCP",
+    "kind": "api",
+    "port": 8003,
+    "container": "oracle-mcp",
+    "image": "localhost/oracle-mcp:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://oracle-mcp.localhost:8080"
+  },
+  {
+    "name": "playwright",
+    "title": "Playwright Server",
+    "kind": "api",
+    "port": 3000,
+    "container": "playwright-server",
+    "image": "mcr.microsoft.com/playwright:v1.65.1-noble",
+    "state": "running",
+    "auto": false,
+    "url": "http://playwright.localhost:8080"
+  },
+  {
+    "name": "hubble",
+    "title": "Hubble Collector",
+    "kind": "web",
+    "port": 8765,
+    "container": "hubble-collector_hubble-collector_1",
+    "image": "localhost/hubble-collector_hubble-collector:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://hubble.localhost:8080"
+  },
+  {
+    "name": "n8n",
+    "title": "n8n Workflow Automation",
+    "kind": "web",
+    "port": 5678,
+    "container": "n8n",
+    "image": "ghcr.io/n8n-io/n8n:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://n8n.localhost:8080"
+  },
+  {
+    "name": "pr-review",
+    "title": "PR Review Sandbox",
+    "kind": "web",
+    "port": 3010,
+    "container": "pr-review-sandbox",
+    "image": "localhost/pr-review-sandbox:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://pr-review.localhost:8080"
+  },
+  {
+    "name": "rabbitmq",
+    "title": "RabbitMQ Management",
+    "kind": "web",
+    "port": 15672,
+    "container": "rabbitmq-service",
+    "image": "docker.io/library/rabbitmq:3-management",
+    "state": "exited",
+    "auto": false,
+    "url": "http://rabbitmq.localhost:8080"
+  },
+  {
+    "name": "redis-ui",
+    "title": "Redis Browser",
+    "kind": "web",
+    "port": 4567,
+    "container": "redis-browser",
+    "image": "docker.io/rediscommander/redis-commander:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://redis-ui.localhost:8080"
+  },
+  {
+    "name": "release",
+    "title": "Release Workflow",
+    "kind": "web",
+    "port": 8000,
+    "container": "release_work_flow_release-web_1",
+    "image": "localhost/release_work_flow_release-web:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://release.localhost:8080"
+  },
+  {
+    "name": "s3ui",
+    "title": "S3 UI",
+    "kind": "web",
+    "port": 9001,
+    "container": "s3ui",
+    "image": "localhost/s3ui_s3ui:latest",
+    "state": "exited",
+    "auto": false,
+    "url": "http://s3ui.localhost:8080"
+  },
+  {
+    "name": "sdlc",
+    "title": "Agentic SDLC Control Plane",
+    "kind": "web",
+    "port": 7070,
+    "container": "agentic-control-plane",
+    "image": "localhost/agentic-control-plane:latest",
+    "state": "stopped",
+    "auto": false,
+    "url": "http://sdlc.localhost:8080"
+  }
+]

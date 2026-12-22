@@ -1,0 +1,40 @@
+{
+  "skill_name": "jira",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "show me ticket SAL-4052",
+      "expected_output": "Should display the full ticket details (summary, status, type, priority, assignee, reporter, dates, description) and comments for SAL-4052, with a clickable link to https://sd.homecredit.vn/browse/SAL-4052. Should use jira-readonly-get_issue and jira-readonly-get_comments MCP tools.",
+      "files": [],
+      "expectations": [
+        "Calls jira-readonly-get_issue with issue_key SAL-4052",
+        "Calls jira-readonly-get_comments with issue_key SAL-4052",
+        "Output includes the link https://sd.homecredit.vn/browse/SAL-4052",
+        "Output displays the ticket summary, status, and assignee in a formatted table"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "what are my in-progress tickets in the SAL project?",
+      "expected_output": "Should search for in-progress tickets assigned to the current user in the SAL project using JQL, and display results in a table format with ticket keys as links to https://sd.homecredit.vn/browse/{KEY}.",
+      "files": [],
+      "expectations": [
+        "Calls jira-readonly-search_issues with a JQL query containing project = SAL and status related to In Progress",
+        "Output displays results in a table format with Key, Summary, Status columns",
+        "Each ticket key in the output includes a link to https://sd.homecredit.vn/browse/{KEY}"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "check the jira ticket from my current branch",
+      "expected_output": "Should detect the ticket key from the current git branch name (e.g. SAL-1234-fix-something → SAL-1234), then fetch and display the ticket details with a link. If no branch or no ticket pattern found, should ask for the key.",
+      "files": [],
+      "expectations": [
+        "Runs a git command to get the current branch name",
+        "Extracts a ticket key pattern like [A-Z]+-\\d+ from the branch name",
+        "Calls jira-readonly-get_issue with the extracted ticket key",
+        "Output includes the link https://sd.homecredit.vn/browse/{extracted_key}"
+      ]
+    }
+  ]
+}

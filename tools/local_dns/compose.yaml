@@ -1,0 +1,16 @@
+# Run `./appwiki.py gen` first to generate build/Caddyfile and build/services.json.
+# Then: podman compose up -d   (or docker compose up -d)
+# After editing services.toml: ./appwiki.py gen && podman compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+services:
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: appwiki-caddy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./build:/etc/caddy:ro
+      - ./www:/srv/www:ro
+    extra_hosts:
+      # Already resolvable on podman; needed for Docker.
+      - "host.containers.internal:host-gateway"

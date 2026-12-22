@@ -1,0 +1,45 @@
+{
+  "mcpServers": {
+    "sonar-local": {
+      "type": "stdio",
+      "command": "/Users/Binh.DangP1/.copilot/.mcp/sonar-local/.venv/bin/python3",
+      "args": [
+        "/Users/Binh.DangP1/works/docs/AI/mcp-sonar/server.py"
+      ],
+      "env": {
+        "SONAR_URL": "http://localhost:9000",
+        "SONAR_TOKEN": "squ_71869df736dcad2703ce66e388e13fd7da5909b6"
+      }
+    },
+    "jira-readonly": {
+      "type": "http",
+      "url": "http://localhost:8002/mcp",
+      "headers": {
+        "Authorization": "Bearer 946e9003fc9b495193cab31b9190c8a6dcf9a7e75e2586740db36fce0541a227"
+      },
+      "tools": [
+        "*"
+      ]
+    },
+    "oracle-readonly": {
+      "type": "http",
+      "url": "http://localhost:8003/mcp",
+      "headers": {
+        "Authorization": "Bearer 9d38b6d132215fdebdd99ab20b5d21066d9e49d354c195e0f2a7bcf24917f2d3"
+      },
+      "tools": [
+        "*"
+      ]
+    },
+    "loki": {
+      "type": "http",
+      "url": "http://localhost:8001/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LOKI_MCP_API_KEY}"
+      },
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

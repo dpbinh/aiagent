@@ -1,0 +1,27 @@
+# Antigravity CLI (agy) sandbox, modeled on ../copilot-sanbox.
+services:
+  agy:
+    build: .
+    image: agy-sandbox:latest
+    container_name: agy-sandbox
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    environment:
+      # Optional: Gemini API key auth. Empty = use the login stored in the agy-state volume.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      # Agent config (skills, agents, instructions, optional mcp_config.json); see entrypoint.py
+      - /Users/Binh.DangP1/works/codes/AI/aiagent/agy:/agent-config:ro
+      - /Users/Binh.DangP1/works/codes/AI/workspace:/workspace
+      - agy-state:/home/dev/.gemini
+      - m2-cache:/home/dev/.m2
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 4g
+    cpus: 2.0
+
+volumes:
+  agy-state:
+  m2-cache:

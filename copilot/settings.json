@@ -1,0 +1,25 @@
+{
+  "statusLine.command": "$HOME/.copilot/statusline.sh",
+  "disabledMcpServers": [
+    "sonar-local"
+  ],
+  "footer": {
+    "showDirectory": true,
+    "showBranch": true,
+    "showContextWindow": true,
+    "showQuota": true,
+    "showAiUsed": true,
+    "showAgent": true,
+    "showCodeChanges": false,
+    "showUsername": false,
+    "showSandbox": true,
+    "showYolo": true,
+    "showCiStatus": false,
+    "showSchedules": true,
+    "showPullRequest": true,
+    "showCustom": true
+  },
+  "disabledSkills": [
+    "frontend-design"
+  ]
+}

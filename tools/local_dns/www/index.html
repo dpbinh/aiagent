@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>appwiki</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --fg:#e6e6e6; --mute:#8a8f98; --acc:#6aa9ff; --up:#3fb950; --down:#f85149; --unk:#8a8f98; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:20px 24px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  h1 { margin:0; font-size:20px; }
+  #q { flex:1; min-width:200px; padding:8px 12px; border-radius:8px; border:1px solid #2a2f3a; background:var(--card); color:var(--fg); }
+  #missing { margin:0 24px; padding:10px 14px; border-radius:8px; background:#3a2a10; display:none; }
+  main { padding:0 24px 24px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:20px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid #232733; border-radius:10px; padding:14px; }
+  .card a { color:var(--acc); font-weight:600; text-decoration:none; font-size:15px; }
+  .card a:hover { text-decoration:underline; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--unk); flex:none; }
+  .dot.up { background:var(--up); } .dot.down { background:var(--down); }
+  .title { color:var(--fg); margin:4px 0 8px; }
+  .meta { color:var(--mute); font-size:12px; font-family:ui-monospace, monospace; word-break:break-all; }
+  .badge { font-size:11px; color:var(--mute); border:1px solid #2a2f3a; border-radius:4px; padding:0 5px; margin-left:auto; }
+  .empty { color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1>appwiki</h1>
+  <input id="q" type="search" placeholder="Filter by name, title, container, image, port…" autofocus>
+</header>
+<div id="missing"></div>
+<main>
+  <h2>Web</h2><div class="grid" id="web"></div>
+  <h2>API / MCP</h2><div class="grid" id="api"></div>
+</main>
+<script>
+const POLL_MS = 10000, PROBE_TIMEOUT_MS = 5000;
+const cards = [];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function card(s) {
+  const c = el("div", "card");
+  const row = el("div", "row");
+  const dot = el("span", "dot");
+  dot.title = "checking…";
+  const link = el("a", null, new URL(s.url).host);
+  link.href = s.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  row.append(dot, link);
+  if (s.auto) row.append(el("span", "badge", "auto"));
+  c.append(row, el("div", "title", s.title));
+  c.append(el("div", "meta", `port ${s.port} · ${s.state}`));
+  if (s.container) c.append(el("div", "meta", s.container));
+  if (s.image) c.append(el("div", "meta", s.image));
+  const haystack = [s.name, s.title, s.container, s.image, String(s.port)].join(" ").toLowerCase();
+  cards.push({ s, c, dot, haystack });
+  return c;
+}
+
+async function probe({ s, dot }) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), PROBE_TIMEOUT_MS);
+  let up = false;
+  try {
+    up = (await fetch(`/_probe/${s.name}`, { signal: ctl.signal, cache: "no-store" })).ok;
+  } catch { /* network error or timeout => down */ }
+  clearTimeout(timer);
+  dot.className = "dot " + (up ? "up" : "down");
+  dot.title = up ? "up" : "down";
+}
+
+const pollAll = () => cards.forEach(probe);
+
+function filter(q) {
+  q = q.trim().toLowerCase();
+  cards.forEach(({ c, haystack }) => { c.style.display = haystack.includes(q) ? "" : "none"; });
+}
+
+async function init() {
+  const services = await (await fetch("/services.json", { cache: "no-store" })).json();
+  for (const kind of ["web", "api"]) {
+    const grid = document.getElementById(kind);
+    const list = services.filter(s => s.kind === kind);
+    if (!list.length) grid.append(el("div", "empty", "none"));
+    list.forEach(s => grid.append(card(s)));
+  }
+  const missing = new URLSearchParams(location.search).get("missing");
+  if (missing) {
+    const box = document.getElementById("missing");
+    box.textContent = `No service is mapped to "${missing}". Add it to services.toml and run ./appwiki.py up`;
+    box.style.display = "block";
+  }
+  document.getElementById("q").addEventListener("input", e => filter(e.target.value));
+  pollAll();
+  setInterval(pollAll, POLL_MS);
+}
+
+init().catch(err => {
+  document.querySelector("main").textContent = `Failed to load services.json: ${err}`;
+});
+</script>
+</body>
+</html>

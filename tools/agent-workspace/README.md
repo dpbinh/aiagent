@@ -76,8 +76,8 @@ Once the containers are running, access the services at:
 | Service | URL / Address | Notes |
 |---|---|---|
 | **Web UI (Frontend)** | `http://localhost:5173` | Main application UI (Nginx proxies `/api/*` and `/ws/*` to backend) |
-| **Backend REST API** | `http://localhost:8080/api` | Direct Spring Boot API access |
-| **Backend Health** | `http://localhost:8080/actuator/health` | Spring Boot Actuator health endpoint |
+| **Backend REST API** | `http://localhost:8085/api` | Direct Spring Boot API access |
+| **Backend Health** | `http://localhost:8085/actuator/health` | Spring Boot Actuator health endpoint |
 | **MongoDB** | `mongodb://localhost:27017/agent_workspace` | Database instance |
 | **Agent Sandbox** | `http://agent-sandbox:7070` *(internal only)* | No host port exposed; reachable only inside `agent-workspace-net` |
 
@@ -179,7 +179,7 @@ node --test sandbox/bridge/server.test.mjs
 
 ## Troubleshooting
 
-- **Ports already in use (`5173`, `8080`, `27017`)**: Stop conflicting local services or update the host port mappings in `docker-compose.yml`.
+- **Ports already in use (`5173`, `8085`, `27017`)**: Stop conflicting local services or update the host port mappings in `docker-compose.yml`.
 - **Inspect container logs**:
   ```bash
   docker compose logs -f backend

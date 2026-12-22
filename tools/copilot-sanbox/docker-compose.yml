@@ -1,0 +1,39 @@
+# Copilot CLI sandbox. The MCP servers run as their own stacks (../jira-mcp, ../oracle-mcp,
+# ../loki-mcp) on the shared external network "mcp-net"; this container joins it and calls them
+# by container name. Start them first:
+#   podman network create mcp-net   # once
+#   (cd ../jira-mcp && podman-compose up -d) ; same for ../oracle-mcp and ../loki-mcp
+services:
+  copilot:
+    build: .
+    image: copilot-sandbox:latest
+    container_name: copilot-sandbox
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    environment:
+      # Copilot login is token-only (no host login state is mounted); set in .env or let run.sh
+      # fall back to `gh auth token`.
+      COPILOT_GITHUB_TOKEN: ${COPILOT_GITHUB_TOKEN:-}
+      # Used by the mcp-config.json loki entry ("Bearer ${LOKI_MCP_API_KEY}")
+      LOKI_MCP_API_KEY: ${LOKI_MCP_API_KEY:-}
+    volumes:
+      # Curated copy of ~/.copilot (mcp, agents, skills, instructions, status line); see sync-agent-config.sh
+      - /Users/Binh.DangP1/works/codes/AI/aiagent/copilot:/agent-config:ro
+      - /Users/Binh.DangP1/works:/workspace
+      - copilot-state:/home/dev/.copilot
+      - m2-cache:/home/dev/.m2
+    networks: [mcp-net]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 4g
+    cpus: 2.0
+
+networks:
+  mcp-net:
+    external: true
+
+volumes:
+  copilot-state:
+  m2-cache:

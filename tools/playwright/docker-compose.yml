@@ -1,0 +1,21 @@
+name: playwright
+
+services:
+  playwright-server:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    container_name: playwright-server
+    # run-server needs the npm package; version must match clients' `playwright` version
+    command: npx -y playwright@1.65.1 run-server --port 3000 --host 0.0.0.0
+    init: true
+    ipc: host
+    user: pwuser
+    working_dir: /home/pwuser
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - playwright-net
+    restart: unless-stopped
+
+networks:
+  playwright-net:
+    name: playwright-net
