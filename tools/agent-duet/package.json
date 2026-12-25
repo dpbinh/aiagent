@@ -1,0 +1,20 @@
+{
+  "name": "agy-web-terminal",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "sh -c 'trap \"kill 0\" EXIT; npm run dev -w server & npm run dev -w web & wait'",
+    "build": "npm run build -w web && npm run build -w server",
+    "test": "npm run lint && npm test -w server && npm test -w web",
+    "lint": "node scripts/check-no-shared-runtime-import.mjs",
+    "typecheck": "tsc -p server/tsconfig.typecheck.json && tsc -p web --noEmit",
+    "hash-password": "npm run hash-password -w server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
