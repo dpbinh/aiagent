@@ -12,9 +12,11 @@ import { isApiOrWsPath, registerAuth, type RegisterAuthOptions } from './auth.js
 import { type AppConfig, ensureDirs, loadConfig, type TrustProxyConfig } from './config.js';
 import { type PrepareCwdDeps, registerDirsRoutes } from './dirs.js';
 import { registerFilesRoutes } from './files.js';
+import { ensureHooksInstalled } from './hook-installer.js';
 import { HttpError, mapPathError } from './http-error.js';
 import { PathError } from './path-guard.js';
 import { createSessionsService, type SessionsService } from './sessions.js';
+import { createWorkStatusService, type WorkStatusService } from './status.js';
 import { SessionStore } from './store.js';
 import { createTmux, type TmuxClient } from './tmux.js';
 import { createWsBridgeService, type WsBridgeService } from './ws.js';
@@ -25,6 +27,7 @@ export interface AppDeps extends PrepareCwdDeps, RegisterAuthOptions {
   tmux?: TmuxClient;
   agy?: AgyClient;
   store?: SessionStore;
+  status?: WorkStatusService;
   detectIntervals?: readonly number[];
   uploadMaxBytes?: number;
   logger?: boolean | { level: string };
@@ -37,6 +40,7 @@ export interface AppContext {
   activity: ActivityService;
   sessions: SessionsService;
   ws: WsBridgeService;
+  status: WorkStatusService;
 }
 
 declare module 'fastify' {
@@ -147,10 +151,37 @@ export async function buildApp(
   const tmux = deps.tmux ?? createTmux(config);
   const agy = deps.agy ?? createAgyClient(config);
   let sessions!: SessionsService;
-  const activity = createActivityService({
+  let activity!: ActivityService;
+  const status =
+    deps.status ??
+    createWorkStatusService({
+      eventsDir: config.hookEventsDir,
+      capturePane: (id, lines) => tmux.capturePane(id, lines),
+      onChange: (sessionId, workState, at) => {
+        activity.broadcast({ type: 'status', sessionId, workState, at });
+      },
+      getStartedAt: (id) => {
+        const raw = store.get(id)?.lastStartedAt;
+        if (!raw) return undefined;
+        const ms = Date.parse(raw);
+        return Number.isFinite(ms) ? ms : undefined;
+      },
+    });
+  activity = createActivityService({
     tmux,
     reconcile: () => sessions.reconcile(),
     maxSessions: config.maxSessions,
+    status,
+    getStartedAtMap: () => {
+      const map = new Map<string, number>();
+      for (const meta of store.list()) {
+        const ms = Date.parse(meta.lastStartedAt);
+        if (Number.isFinite(ms)) {
+          map.set(meta.id, ms);
+        }
+      }
+      return map;
+    },
   });
   const ws = createWsBridgeService({ config, tmux, activity });
   sessions = createSessionsService({
@@ -159,6 +190,7 @@ export async function buildApp(
     tmux,
     agy,
     activity,
+    status,
     validateGitUrl: deps.validateGitUrl,
     detectIntervals: deps.detectIntervals,
   });
@@ -170,6 +202,7 @@ export async function buildApp(
     activity,
     sessions,
     ws,
+    status,
   });
 
   sessions.registerRoutes(app);
@@ -199,6 +232,7 @@ export async function buildApp(
   }
 
   app.addHook('onClose', async () => {
+    status.stop();
     activity.stop();
     sessions.abortAllDetectors();
     ws.closeAll();
@@ -211,8 +245,23 @@ async function main(): Promise<void> {
   const config = loadConfig();
   await ensureDirs(config);
 
+  if (!config.disableHookInstall) {
+    try {
+      await ensureHooksInstalled({
+        dataDir: config.dataDir,
+        hooksJsonPath: config.hooksJsonPath,
+      });
+    } catch (err) {
+      console.warn(
+        '[hooks] failed to install status hook:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
   const app = await buildApp(config);
   await app.ctx.sessions.reconcile();
+  app.ctx.status.start();
   app.ctx.activity.start();
 
   let shuttingDown = false;

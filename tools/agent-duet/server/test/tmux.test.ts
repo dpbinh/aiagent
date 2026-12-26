@@ -48,6 +48,24 @@ describe.skipIf(!hasTmux)('tmux integration', () => {
     await expect(tmux.killSession('missing01')).resolves.toBeUndefined();
   });
 
+  it('treats a missing session as absent when the server is alive with zero sessions (exit-empty off)', async () => {
+    const emptySocket = `${socket}-empty`;
+    const conf = path.join(tmpDir, 'tmux-exit-empty-off.conf');
+    await fs.writeFile(conf, 'set -g exit-empty off\n', 'utf8');
+    const emptyTmux = createTmux({ tmuxSocket: emptySocket, tmuxConf: conf });
+    try {
+      await emptyTmux.newSession('keepalive1', tmpDir, ['sleep', '60']);
+      await emptyTmux.killSession('keepalive1');
+      // Server keeps running with no sessions; tmux now answers "no current target".
+      expect(await emptyTmux.hasSession('missing01')).toBe(false);
+      await expect(emptyTmux.killSession('missing01')).resolves.toBeUndefined();
+      expect(await emptyTmux.listSessions()).toEqual([]);
+      expect(await emptyTmux.exitCopyMode('missing01').catch(() => false)).toBe(false);
+    } finally {
+      await emptyTmux.killServer().catch(() => {});
+    }
+  });
+
   it('manages session lifecycle: newSession, hasSession, listSessions, activity, attachArgs, killSession', async () => {
     const id = 'sess000001';
     const cmd = buildLaunchCommand(['--mode', 'plan']);
@@ -172,5 +190,26 @@ describe.skipIf(!hasTmux)('tmux integration', () => {
         tmux.killSession(validId).catch(() => {}),
       ]);
     }
+  });
+
+  it('captures pane output and returns null for a missing session', async () => {
+    expect(await tmux.capturePane('missing01')).toBeNull();
+
+    const id = 'capture001';
+    const marker = 'CAPTURE_MARKER_42';
+    await tmux.newSession(id, tmpDir, ['bash', '-lc', `echo ${marker}; sleep 30`]);
+
+    try {
+      await waitFor(async () => {
+        const pane = await tmux.capturePane(id, 30);
+        return pane !== null && pane.includes(marker);
+      });
+      const captured = await tmux.capturePane(id);
+      expect(captured).toContain(marker);
+    } finally {
+      await tmux.killSession(id).catch(() => {});
+    }
+
+    expect(await tmux.capturePane(id)).toBeNull();
   });
 });

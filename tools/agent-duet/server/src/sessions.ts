@@ -6,6 +6,7 @@ import type {
   SessionMode,
   SessionStatus,
   UpdateSessionRequest,
+  WorkState,
 } from '@agy-web/shared';
 import type { FastifyInstance } from 'fastify';
 import type { ActivityService } from './activity.js';
@@ -15,6 +16,7 @@ import { prepareCwd, type PrepareCwdDeps } from './dirs.js';
 import { HttpError, mapPathError } from './http-error.js';
 import { SESSION_ID_PARAM_SCHEMA } from './ids.js';
 import { PathError, resolveExisting } from './path-guard.js';
+import type { WorkStatusService } from './status.js';
 import { newId, type SessionStore } from './store.js';
 import type { TmuxClient } from './tmux.js';
 
@@ -49,6 +51,7 @@ export interface SessionsServiceDeps extends PrepareCwdDeps {
   tmux: TmuxClient;
   agy: AgyClient;
   activity: ActivityService;
+  status?: WorkStatusService;
   detectIntervals?: readonly number[];
 }
 
@@ -62,13 +65,23 @@ function toSession(
   meta: SessionMeta,
   isLive: boolean,
   activityAt: number | undefined,
+  workStatus?: { workState: WorkState; at: number },
 ): Session {
   const status: SessionStatus = isLive ? meta.view : 'stopped';
-  return activityAt !== undefined ? { ...meta, status, activityAt } : { ...meta, status };
+  const base: Session =
+    activityAt !== undefined ? { ...meta, status, activityAt } : { ...meta, status };
+  if (isLive && workStatus !== undefined) {
+    return {
+      ...base,
+      workState: workStatus.workState,
+      workStateAt: workStatus.at,
+    };
+  }
+  return base;
 }
 
 export function createSessionsService(deps: SessionsServiceDeps): SessionsService {
-  const { config, store, tmux, agy, activity, detectIntervals } = deps;
+  const { config, store, tmux, agy, activity, status, detectIntervals } = deps;
   const detectors = new Map<string, AbortController>();
   let lifecycleChain: Promise<void> = Promise.resolve();
   let reconcileInFlight: Promise<Session[]> | undefined;
@@ -108,7 +121,12 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
     }
 
     return store.list().map((meta) =>
-      toSession(meta, liveSet.has(meta.id), activity.getActivityAt(meta.id)),
+      toSession(
+        meta,
+        liveSet.has(meta.id),
+        activity.getActivityAt(meta.id),
+        status?.get(meta.id),
+      ),
     );
   }
 
@@ -227,8 +245,11 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
     let tmuxCreated = false;
 
     try {
+      await status?.clearSession(opts.id);
       await tmux.newSession(opts.id, opts.cwd, buildLaunchCommand(agyArgs), {
         AGY_BIN: config.agyBin,
+        AGY_WEB_SESSION_ID: opts.id,
+        AGY_WEB_HOOK_DIR: config.hookEventsDir,
       });
       tmuxCreated = true;
 
@@ -366,7 +387,14 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
 
           return reply
             .code(201)
-            .send(toSession(created, true, activity.getActivityAt(created.id)));
+            .send(
+              toSession(
+                created,
+                true,
+                activity.getActivityAt(created.id),
+                status?.get(created.id),
+              ),
+            );
         } catch (err) {
           if (body.dirMode === 'new' || body.dirMode === 'clone') {
             await fs.rm(cwd, { recursive: true, force: true }).catch(() => {});
@@ -410,7 +438,7 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
 
           const isLive = await tmux.hasSession(id);
           await broadcastSessionsLocked();
-          return toSession(updated, isLive, activity.getActivityAt(id));
+          return toSession(updated, isLive, activity.getActivityAt(id), status?.get(id));
         });
 
         if (!result) {
@@ -483,7 +511,9 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
 
         return reply
           .code(200)
-          .send(toSession(restarted, true, activity.getActivityAt(id)));
+          .send(
+            toSession(restarted, true, activity.getActivityAt(id), status?.get(id)),
+          );
       },
     );
 
@@ -505,6 +535,7 @@ export function createSessionsService(deps: SessionsServiceDeps): SessionsServic
           abortDetector(id);
           await tmux.killSession(id);
           await store.remove(id);
+          await status?.clearSession(id);
           activity.clearSession(id);
           await broadcastSessionsLocked();
           return true;

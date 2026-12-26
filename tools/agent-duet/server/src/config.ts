@@ -17,6 +17,9 @@ export interface AppConfig {
   readonly webDist: string;
   readonly workspaceRoot: string;
   readonly dataDir: string;
+  readonly hookEventsDir: string;
+  readonly hooksJsonPath: string;
+  readonly disableHookInstall: boolean;
   readonly maxSessions: number;
   readonly uploadMaxMb: number;
   readonly agyBin: string;
@@ -77,6 +80,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const dataDir = path.resolve(
     env.DATA_DIR?.trim() || path.join(os.homedir(), '.agy-web'),
   );
+  const hookEventsDir = path.join(dataDir, 'hook-events');
+  const hooksJsonPath = env.AGY_HOOKS_JSON?.trim()
+    ? path.resolve(env.AGY_HOOKS_JSON.trim())
+    : path.join(os.homedir(), '.gemini', 'config', 'hooks.json');
+  const disableHookInstall = env.AGY_DISABLE_HOOK_INSTALL === '1';
   const maxSessions = parsePositiveInt(env.MAX_SESSIONS, 10, 'MAX_SESSIONS');
   const uploadMaxMb = parsePositiveInt(env.UPLOAD_MAX_MB, 512, 'UPLOAD_MAX_MB');
   const agyBin = env.AGY_BIN?.trim() || 'agy';
@@ -128,6 +136,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     webDist,
     workspaceRoot,
     dataDir,
+    hookEventsDir,
+    hooksJsonPath,
+    disableHookInstall,
     maxSessions,
     uploadMaxMb,
     agyBin,
@@ -140,9 +151,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   });
 }
 
-export async function ensureDirs(config: Pick<AppConfig, 'workspaceRoot' | 'dataDir'>): Promise<void> {
+export async function ensureDirs(
+  config: Pick<AppConfig, 'workspaceRoot' | 'dataDir' | 'hookEventsDir'>,
+): Promise<void> {
   await Promise.all([
     fs.mkdir(config.workspaceRoot, { recursive: true }),
     fs.mkdir(config.dataDir, { recursive: true }),
+    fs.mkdir(config.hookEventsDir, { recursive: true }),
   ]);
 }

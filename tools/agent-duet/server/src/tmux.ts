@@ -32,9 +32,11 @@ function isNoServerError(err: unknown): boolean {
 }
 
 function isMissingSessionError(err: unknown): boolean {
+  // A live server with zero sessions (we run with `exit-empty off`) reports
+  // "no current target" instead of "can't find session".
   return (
     err instanceof ExecError &&
-    /can't find session|session not found/i.test(err.stderr)
+    /can't find session|session not found|no current target/i.test(err.stderr)
   );
 }
 
@@ -50,6 +52,10 @@ export interface TmuxClient {
   killSession(id: string): Promise<void>;
   activity(): Promise<Map<string, number>>;
   attachArgs(id: string): { file: 'tmux'; args: string[] };
+  /** Leaves copy-mode if the session's active pane is in it; resolves true when it was. */
+  exitCopyMode(id: string): Promise<boolean>;
+  /** Captures the bottom `lines` of the session's active pane; returns null if missing. */
+  capturePane(id: string, lines?: number): Promise<string | null>;
   killServer(): Promise<void>;
 }
 
@@ -197,6 +203,45 @@ export function createTmux(cfg: TmuxConfig): TmuxClient {
         file: 'tmux',
         args: [...base, 'attach-session', '-t', exactTarget(id)],
       };
+    },
+
+    async exitCopyMode(id: string): Promise<boolean> {
+      // `=name:` resolves to the session's active pane (a bare `=name` yields empty pane formats).
+      const target = `${exactTarget(id)}:`;
+      const { stdout } = await run('tmux', [
+        ...base,
+        'display-message',
+        '-p',
+        '-t',
+        target,
+        '#{pane_in_mode}',
+      ]);
+      if (stdout.trim() !== '1') {
+        return false;
+      }
+      await run('tmux', [...base, 'send-keys', '-t', target, '-X', 'cancel']);
+      return true;
+    },
+
+    async capturePane(id: string, lines = 30): Promise<string | null> {
+      const target = `${exactTarget(id)}:`;
+      try {
+        const { stdout } = await run('tmux', [
+          ...base,
+          'capture-pane',
+          '-p',
+          '-t',
+          target,
+          '-S',
+          `-${lines}`,
+        ]);
+        return stdout;
+      } catch (err) {
+        if (isNoServerError(err) || isMissingSessionError(err)) {
+          return null;
+        }
+        throw err;
+      }
     },
 
     async killServer(): Promise<void> {

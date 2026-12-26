@@ -42,6 +42,7 @@ describe.skipIf(!hasTmux)('sessions, dirs, and activity integration', () => {
       NODE_ENV: 'development',
       WORKSPACE_ROOT: workspaceRoot,
       DATA_DIR: dataDir,
+      AGY_DISABLE_HOOK_INSTALL: '1',
       MAX_SESSIONS: '2',
       AGY_BIN: MOCK_AGY,
       TMUX_CONF: tmuxConf,
@@ -1076,5 +1077,68 @@ describe.skipIf(!hasTmux)('sessions, dirs, and activity integration', () => {
     });
     expect(deletedRes.statusCode).toBe(404);
     expect((deletedRes.json() as { error: string }).error).toBe('not_found');
+  });
+
+  it('hydrates workState in GET /api/sessions and clears hook file on restart and delete', async () => {
+    await fs.mkdir(path.join(workspaceRoot, 'status-proj'), { recursive: true });
+
+    const createRes = await app.inject({
+      method: 'POST',
+      url: '/api/sessions',
+      headers: { cookie: authCookie },
+      payload: {
+        name: 'Status Test',
+        dirMode: 'existing',
+        path: 'status-proj',
+        mode: 'default',
+      },
+    });
+    expect(createRes.statusCode).toBe(201);
+    const created = createRes.json() as Session;
+    const hookFile = path.join(cfg.hookEventsDir, `${created.id}.json`);
+    const eventAt = Date.now() + 10;
+
+    await fs.writeFile(
+      hookFile,
+      JSON.stringify({ event: 'Stop', terminationReason: 'NO_TOOL_CALL', at: eventAt }),
+      'utf8',
+    );
+    await app.ctx.activity.pollNow();
+
+    const listRes = await app.inject({
+      method: 'GET',
+      url: '/api/sessions',
+      headers: { cookie: authCookie },
+    });
+    expect(listRes.statusCode).toBe(200);
+    const found = (listRes.json() as Session[]).find((s) => s.id === created.id);
+    expect(found?.workState).toBe('done');
+    expect(found?.workStateAt).toBe(eventAt);
+
+    // Stop tmux session and restart -> hook file is cleared
+    await app.ctx.tmux.killSession(created.id);
+    const restartRes = await app.inject({
+      method: 'POST',
+      url: `/api/sessions/${created.id}/restart`,
+      headers: { cookie: authCookie },
+    });
+    expect(restartRes.statusCode).toBe(200);
+    const restarted = restartRes.json() as Session;
+    expect(restarted.workState).toBeUndefined();
+    await expect(fs.stat(hookFile)).rejects.toThrow();
+
+    // Write another hook file and delete session -> hook file is cleared
+    await fs.writeFile(
+      hookFile,
+      JSON.stringify({ event: 'PreInvocation', at: Date.now() + 20 }),
+      'utf8',
+    );
+    const delRes = await app.inject({
+      method: 'DELETE',
+      url: `/api/sessions/${created.id}`,
+      headers: { cookie: authCookie },
+    });
+    expect(delRes.statusCode).toBe(204);
+    await expect(fs.stat(hookFile)).rejects.toThrow();
   });
 });

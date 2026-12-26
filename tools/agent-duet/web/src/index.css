@@ -24,7 +24,28 @@ body,
   animation: unread-blink 1.2s ease-in-out infinite;
 }
 
-/* Subtle dark scrollbar for horizontal tab bar and sidebar */
+@keyframes working-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-working {
+  animation: working-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-unread,
+  .animate-working {
+    animation: none;
+  }
+}
+
+/* Subtle dark scrollbar for the tab bar, panels, and menus */
 .dark-scroll::-webkit-scrollbar {
   height: 4px;
   width: 6px;

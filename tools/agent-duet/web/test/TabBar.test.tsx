@@ -53,6 +53,43 @@ describe('TabBar', () => {
     expect(unreadDots[0]).toHaveAttribute('data-unread', 'true');
   });
 
+  it('renders StatusDot labels for waiting, done, error, working, and unread fallback', () => {
+    const sessions: Session[] = [
+      makeSession({ id: 's1', name: 'Wait', status: 'open', order: 1 }),
+      makeSession({ id: 's2', name: 'Finish', status: 'open', order: 2 }),
+      makeSession({ id: 's3', name: 'Fail', status: 'open', order: 3 }),
+      makeSession({ id: 's4', name: 'Busy', status: 'open', order: 4 }),
+      makeSession({ id: 's5', name: 'Legacy', status: 'open', order: 5 }),
+    ];
+
+    const stateMap: Record<string, 'waiting' | 'done' | 'error' | 'working' | undefined> = {
+      s1: 'waiting',
+      s2: 'done',
+      s3: 'error',
+      s4: 'working',
+      s5: undefined,
+    };
+
+    render(
+      <TabBar
+        sessions={sessions}
+        activeId="s4"
+        unread={(id) => id === 's5'}
+        workState={(id) => stateMap[id]}
+        onSelect={vi.fn()}
+        onRename={vi.fn()}
+        onDetach={vi.fn()}
+        onKill={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText('Waiting for input')).toHaveAttribute('data-status', 'waiting');
+    expect(screen.getByLabelText('Done')).toHaveAttribute('data-status', 'done');
+    expect(screen.getByLabelText('Error')).toHaveAttribute('data-status', 'error');
+    expect(screen.getByLabelText('Working')).toHaveAttribute('data-status', 'working');
+    expect(screen.getByLabelText('Unread activity')).toHaveAttribute('data-unread', 'true');
+  });
+
   it('commits inline rename on Enter and cancels on Escape', async () => {
     const user = userEvent.setup();
     const onRename = vi.fn();

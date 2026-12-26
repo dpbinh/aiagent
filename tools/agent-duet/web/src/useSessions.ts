@@ -3,6 +3,7 @@ import type {
   EventMsg,
   Session,
   SessionView,
+  WorkState,
 } from '@agy-web/shared';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { api } from './api';
@@ -16,6 +17,7 @@ const INITIAL_REFRESH_FALLBACK_MS = 1500;
 export interface SessionsState {
   sessions: Session[];
   activity: Record<string, number>;
+  workStates: Record<string, { state: WorkState; at: number }>;
   lastSeen: Record<string, number>;
   activeId: string | null;
 }
@@ -23,6 +25,14 @@ export interface SessionsState {
 export type SessionsAction =
   | { type: 'set_sessions'; sessions: Session[]; isVisible: boolean; now: number }
   | { type: 'activity'; sessionId: string; at: number; isVisible: boolean; now: number }
+  | {
+      type: 'status';
+      sessionId: string;
+      workState: WorkState;
+      at: number;
+      isVisible: boolean;
+      now: number;
+    }
   | { type: 'upsert_session'; session: Session; select?: boolean; now: number }
   | { type: 'remove_session'; id: string; now: number }
   | { type: 'select'; id: string; now: number }
@@ -48,17 +58,66 @@ export function isSessionUnread(
   return (activity[sessionId] ?? 0) > (lastSeen[sessionId] ?? 0);
 }
 
+export function getEffectiveWorkState(
+  sessionId: string,
+  workStates: Record<string, { state: WorkState; at: number }>,
+  lastSeen: Record<string, number>,
+): WorkState | undefined {
+  const entry = workStates[sessionId];
+  if (!entry) return undefined;
+  if (entry.state === 'waiting') return 'waiting';
+  if (entry.state === 'done' || entry.state === 'error') {
+    return (lastSeen[sessionId] ?? 0) >= entry.at ? 'idle' : entry.state;
+  }
+  return entry.state;
+}
+
+function markSeen(
+  lastSeen: Record<string, number>,
+  id: string,
+  activity: Record<string, number>,
+  workStates: Record<string, { state: WorkState; at: number }>,
+  now: number,
+): Record<string, number> {
+  const seenAt = Math.max(
+    lastSeen[id] ?? 0,
+    activity[id] ?? 0,
+    workStates[id]?.at ?? 0,
+    now,
+  );
+  if (seenAt === lastSeen[id]) return lastSeen;
+  return { ...lastSeen, [id]: seenAt };
+}
+
+function mergeWorkState(
+  prev: { state: WorkState; at: number } | undefined,
+  state: WorkState,
+  at: number,
+): { state: WorkState; at: number } {
+  return prev && prev.at > at ? prev : { state, at };
+}
+
 export function sessionsReducer(state: SessionsState, action: SessionsAction): SessionsState {
   switch (action.type) {
     case 'set_sessions': {
       const validIds = new Set(action.sessions.map((s) => s.id));
       const nextActivity: Record<string, number> = {};
+      const nextWorkStates: Record<string, { state: WorkState; at: number }> = {};
       for (const s of action.sessions) {
         const prev = state.activity[s.id];
         if (s.activityAt !== undefined) {
           nextActivity[s.id] = Math.max(prev ?? 0, s.activityAt);
         } else if (prev !== undefined) {
           nextActivity[s.id] = prev;
+        }
+        const prevWork = state.workStates[s.id];
+        if (s.status === 'stopped') {
+          continue;
+        }
+        if (s.workState !== undefined) {
+          nextWorkStates[s.id] = mergeWorkState(prevWork, s.workState, s.workStateAt ?? 0);
+        } else if (prevWork !== undefined && !(Date.parse(s.lastStartedAt) > prevWork.at)) {
+          nextWorkStates[s.id] = prevWork;
         }
       }
       const nextActiveId = pickNextActiveId(action.sessions, state.activeId);
@@ -74,6 +133,7 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
       if (nextActiveId && action.isVisible) {
         const latest = Math.max(
           nextActivity[nextActiveId] ?? 0,
+          nextWorkStates[nextActiveId]?.at ?? 0,
           prunedLastSeen[nextActiveId] ?? 0,
         );
         if (latest > (prunedLastSeen[nextActiveId] ?? 0)) {
@@ -84,6 +144,7 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
       return {
         sessions: action.sessions,
         activity: nextActivity,
+        workStates: nextWorkStates,
         lastSeen: lastSeenChanged ? prunedLastSeen : state.lastSeen,
         activeId: nextActiveId,
       };
@@ -106,6 +167,32 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
       };
     }
 
+    case 'status': {
+      const prev = state.workStates[action.sessionId];
+      const merged = mergeWorkState(prev, action.workState, action.at);
+      const nextWorkStates =
+        merged === prev
+          ? state.workStates
+          : {
+              ...state.workStates,
+              [action.sessionId]: merged,
+            };
+      let nextLastSeen = state.lastSeen;
+      if (
+        action.sessionId === state.activeId &&
+        action.isVisible &&
+        (action.workState === 'done' || action.workState === 'error')
+      ) {
+        const seenAt = Math.max(state.lastSeen[action.sessionId] ?? 0, action.at, action.now);
+        nextLastSeen = { ...state.lastSeen, [action.sessionId]: seenAt };
+      }
+      return {
+        ...state,
+        workStates: nextWorkStates,
+        lastSeen: nextLastSeen,
+      };
+    }
+
     case 'upsert_session': {
       const exists = state.sessions.some((s) => s.id === action.session.id);
       const sessions = exists
@@ -123,18 +210,36 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
               ),
             }
           : state.activity;
-      let nextLastSeen = state.lastSeen;
-      if (nextActiveId) {
-        const seenAt = Math.max(
-          state.lastSeen[nextActiveId] ?? 0,
-          nextActivity[nextActiveId] ?? 0,
-          action.now,
+      let nextWorkStates = state.workStates;
+      const prevWork = state.workStates[action.session.id];
+      if (action.session.status === 'stopped') {
+        if (prevWork !== undefined) {
+          nextWorkStates = { ...state.workStates };
+          delete nextWorkStates[action.session.id];
+        }
+      } else if (action.session.workState !== undefined) {
+        const merged = mergeWorkState(
+          prevWork,
+          action.session.workState,
+          action.session.workStateAt ?? 0,
         );
-        nextLastSeen = { ...state.lastSeen, [nextActiveId]: seenAt };
+        if (merged !== prevWork) {
+          nextWorkStates = {
+            ...state.workStates,
+            [action.session.id]: merged,
+          };
+        }
+      } else if (prevWork !== undefined && Date.parse(action.session.lastStartedAt) > prevWork.at) {
+        nextWorkStates = { ...state.workStates };
+        delete nextWorkStates[action.session.id];
       }
+      const nextLastSeen = nextActiveId
+        ? markSeen(state.lastSeen, nextActiveId, nextActivity, nextWorkStates, action.now)
+        : state.lastSeen;
       return {
         sessions,
         activity: nextActivity,
+        workStates: nextWorkStates,
         lastSeen: nextLastSeen,
         activeId: nextActiveId,
       };
@@ -150,17 +255,15 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
       delete nextLastSeen[action.id];
       const nextActivity = { ...state.activity };
       delete nextActivity[action.id];
-      if (nextActiveId) {
-        nextLastSeen[nextActiveId] = Math.max(
-          nextLastSeen[nextActiveId] ?? 0,
-          nextActivity[nextActiveId] ?? 0,
-          action.now,
-        );
-      }
+      const nextWorkStates = { ...state.workStates };
+      delete nextWorkStates[action.id];
       return {
         sessions,
         activity: nextActivity,
-        lastSeen: nextLastSeen,
+        workStates: nextWorkStates,
+        lastSeen: nextActiveId
+          ? markSeen(nextLastSeen, nextActiveId, nextActivity, nextWorkStates, action.now)
+          : nextLastSeen,
         activeId: nextActiveId,
       };
     }
@@ -168,29 +271,26 @@ export function sessionsReducer(state: SessionsState, action: SessionsAction): S
     case 'select': {
       const targetExists = state.sessions.some((s) => s.id === action.id);
       if (!targetExists) return state;
-      const seenAt = Math.max(
-        state.lastSeen[action.id] ?? 0,
-        state.activity[action.id] ?? 0,
-        action.now,
-      );
       return {
         ...state,
         activeId: action.id,
-        lastSeen: { ...state.lastSeen, [action.id]: seenAt },
+        lastSeen: markSeen(state.lastSeen, action.id, state.activity, state.workStates, action.now),
       };
     }
 
     case 'mark_active_seen': {
       if (!state.activeId) return state;
-      const seenAt = Math.max(
-        state.lastSeen[state.activeId] ?? 0,
-        state.activity[state.activeId] ?? 0,
+      const nextLastSeen = markSeen(
+        state.lastSeen,
+        state.activeId,
+        state.activity,
+        state.workStates,
         action.now,
       );
-      if (seenAt === state.lastSeen[state.activeId]) return state;
+      if (nextLastSeen === state.lastSeen) return state;
       return {
         ...state,
-        lastSeen: { ...state.lastSeen, [state.activeId]: seenAt },
+        lastSeen: nextLastSeen,
       };
     }
   }
@@ -237,6 +337,7 @@ export interface UseSessionsResult {
   activeId: string | null;
   maxSessions: number;
   unread: (id: string) => boolean;
+  workState: (id: string) => WorkState | undefined;
   select: (id: string) => void;
   create: (req: CreateSessionRequest) => Promise<Session>;
   rename: (id: string, name: string) => Promise<Session>;
@@ -253,6 +354,7 @@ export function useSessions(options: UseSessionsOptions = {}): UseSessionsResult
   const [state, dispatch] = useReducer(sessionsReducer, undefined, () => ({
     sessions: [],
     activity: {},
+    workStates: {},
     lastSeen: readStoredLastSeen(),
     activeId: readStoredActiveId(),
   }));
@@ -368,6 +470,15 @@ export function useSessions(options: UseSessionsOptions = {}): UseSessionsResult
             isVisible: isPageVisible(),
             now: Date.now(),
           });
+        } else if (msg.type === 'status') {
+          dispatch({
+            type: 'status',
+            sessionId: msg.sessionId,
+            workState: msg.workState,
+            at: msg.at,
+            isVisible: isPageVisible(),
+            now: Date.now(),
+          });
         }
       };
 
@@ -442,6 +553,11 @@ export function useSessions(options: UseSessionsOptions = {}): UseSessionsResult
     [state.activity, state.lastSeen, state.activeId],
   );
 
+  const workState = useCallback(
+    (id: string) => getEffectiveWorkState(id, state.workStates, state.lastSeen),
+    [state.workStates, state.lastSeen],
+  );
+
   return {
     sessions: state.sessions,
     activity: state.activity,
@@ -449,6 +565,7 @@ export function useSessions(options: UseSessionsOptions = {}): UseSessionsResult
     activeId: state.activeId,
     maxSessions,
     unread,
+    workState,
     select,
     create,
     rename,

@@ -1,10 +1,12 @@
-import type { Session } from '@agy-web/shared';
+import type { Session, WorkState } from '@agy-web/shared';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { StatusDot } from './StatusDot';
 
 export interface TabBarProps {
   sessions: Session[];
   activeId: string | null;
   unread: (id: string) => boolean;
+  workState?: (id: string) => WorkState | undefined;
   onSelect: (id: string) => void;
   onRename: (id: string, name: string) => Promise<unknown> | void;
   onDetach: (id: string) => Promise<unknown> | void;
@@ -15,6 +17,7 @@ export function TabBar({
   sessions,
   activeId,
   unread,
+  workState,
   onSelect,
   onRename,
   onDetach,
@@ -127,26 +130,11 @@ export function TabBar({
                 : 'bg-zinc-950 text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200 border-b-2 border-b-transparent'
             }`}
           >
-            {isStopped ? (
-              <span
-                aria-label="Stopped"
-                title="Session stopped"
-                className="h-2 w-2 shrink-0 rounded-full bg-zinc-500"
-              />
-            ) : hasUnread ? (
-              <span
-                data-unread="true"
-                aria-label="Unread activity"
-                title="Unread activity"
-                className="h-2 w-2 shrink-0 rounded-full bg-amber-400 animate-unread"
-              />
-            ) : (
-              <span
-                aria-label="Running"
-                title="Running"
-                className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
-              />
-            )}
+            <StatusDot
+              stopped={isStopped}
+              workState={workState?.(session.id)}
+              unread={hasUnread}
+            />
 
             {isEditing ? (
               <input

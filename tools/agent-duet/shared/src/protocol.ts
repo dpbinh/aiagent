@@ -1,6 +1,7 @@
 export type SessionMode = 'default' | 'auto' | 'plan' | 'skip-permissions';
 export type SessionView = 'open' | 'detached';
 export type SessionStatus = SessionView | 'stopped';
+export type WorkState = 'idle' | 'working' | 'waiting' | 'done' | 'error';
 
 export interface SessionMeta {
   id: string;               // [a-z0-9]{10}
@@ -18,6 +19,8 @@ export interface SessionMeta {
 export interface Session extends SessionMeta {
   status: SessionStatus;    // 'stopped' if tmux session missing, else view
   activityAt?: number;      // epoch ms of last output
+  workState?: WorkState;
+  workStateAt?: number;     // epoch ms of last workState transition
 }
 
 export type DirMode = 'existing' | 'new' | 'clone';
@@ -69,6 +72,7 @@ export type TermClientMsg =
   | { type: 'ping' };
 
 export type TermServerMsg =
+  | { type: 'ready'; cols: number; rows: number } // tmux client attached at this size
   | { type: 'pong' }
   | { type: 'exit' }                      // tmux client detached / session ended
   | { type: 'error'; message: string };
@@ -76,7 +80,8 @@ export type TermServerMsg =
 // WS /ws/events — server → client JSON
 export type EventMsg =
   | { type: 'sessions'; sessions: Session[]; maxSessions?: number }
-  | { type: 'activity'; sessionId: string; at: number };
+  | { type: 'activity'; sessionId: string; at: number }
+  | { type: 'status'; sessionId: string; workState: WorkState; at: number };
 
 export interface ApiError {
   error: string;

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
+import { DetachedMenu } from './components/DetachedMenu';
 import { FileBrowser } from './components/FileBrowser';
 import { Login } from './components/Login';
 import { MobileKeyBar } from './components/MobileKeyBar';
 import { NewSessionModal } from './components/NewSessionModal';
-import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { TerminalPane, type TerminalPaneHandle } from './components/TerminalPane';
 import { useSessions } from './useSessions';
@@ -13,8 +13,6 @@ type AuthState = 'loading' | 'unauthenticated' | 'authenticated';
 
 export function App() {
   const [authState, setAuthState] = useState<AuthState>('loading');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [filesOpen, setFilesOpen] = useState(false);
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [ctrlLatched, setCtrlLatched] = useState(false);
@@ -47,6 +45,7 @@ export function App() {
     activeId,
     maxSessions,
     unread,
+    workState,
     select,
     create,
     rename,
@@ -83,19 +82,6 @@ export function App() {
     setCtrlLatched(false);
   }, []);
 
-  const handleOpenFromSidebar = useCallback(
-    async (id: string) => {
-      const target = sessions.find((s) => s.id === id);
-      if (!target) return;
-      if (target.view !== 'open') {
-        await setView(id, 'open');
-      } else {
-        select(id);
-      }
-    },
-    [sessions, setView, select],
-  );
-
   const handleSendMobileInput = useCallback(
     (seq: string) => {
       if (!activeId) return;
@@ -124,49 +110,38 @@ export function App() {
   }
 
   const openTabs = sessions.filter((s) => s.view === 'open');
+  const liveCount = sessions.filter((s) => s.status !== 'stopped').length;
 
   return (
     <div className="h-dvh flex flex-col bg-zinc-950 text-zinc-100 overflow-hidden">
       {/* Top Bar */}
       <header className="flex h-10 shrink-0 items-stretch border-b border-zinc-800 bg-zinc-950">
-        {/* Mobile sidebar drawer toggle */}
-        <button
-          type="button"
-          aria-label="Open sessions menu"
-          onClick={() => setMobileDrawerOpen((v) => !v)}
-          className="md:hidden flex items-center justify-center border-r border-zinc-800 px-3 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-
-        {/* Desktop sidebar collapse toggle */}
-        <button
-          type="button"
-          aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          onClick={() => setSidebarOpen((v) => !v)}
-          className="hidden md:flex items-center justify-center border-r border-zinc-800 px-3 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <line x1="9" y1="3" x2="9" y2="21" />
-          </svg>
-        </button>
-
         <TabBar
           sessions={sessions}
           activeId={activeId}
           unread={unread}
+          workState={workState}
           onSelect={select}
           onRename={rename}
           onDetach={(id) => setView(id, 'detached')}
           onKill={kill}
         />
 
-        <div className="flex shrink-0 items-center gap-1 border-l border-zinc-800 px-2">
+        <div className="flex shrink-0 items-center gap-0.5 border-l border-zinc-800 px-1 sm:gap-1 sm:px-2">
+          <DetachedMenu
+            sessions={sessions}
+            unread={unread}
+            workState={workState}
+            onOpenSession={(id) => setView(id, 'open')}
+            onRestart={restart}
+          />
+          <span
+            aria-label={`Running sessions ${liveCount} of ${maxSessions}`}
+            title="Running sessions"
+            className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+          >
+            {liveCount}/{maxSessions}
+          </span>
           <button
             type="button"
             aria-label="New session"
@@ -207,44 +182,6 @@ export function App() {
 
       {/* Main Content Area */}
       <div className="relative flex flex-1 min-h-0 overflow-hidden">
-        {/* Desktop Sidebar */}
-        {sidebarOpen && (
-          <div className="hidden md:flex shrink-0">
-            <Sidebar
-              sessions={sessions}
-              activeId={activeId}
-              maxSessions={maxSessions}
-              unread={unread}
-              onOpenSession={handleOpenFromSidebar}
-              onRestart={restart}
-              onNewSession={() => setNewModalOpen(true)}
-            />
-          </div>
-        )}
-
-        {/* Mobile Sidebar Drawer */}
-        {mobileDrawerOpen && (
-          <div className="fixed inset-0 z-40 flex md:hidden">
-            <div
-              className="fixed inset-0 bg-black/60"
-              onClick={() => setMobileDrawerOpen(false)}
-              aria-hidden="true"
-            />
-            <div className="relative z-10 flex h-full">
-              <Sidebar
-                sessions={sessions}
-                activeId={activeId}
-                maxSessions={maxSessions}
-                unread={unread}
-                onOpenSession={handleOpenFromSidebar}
-                onRestart={restart}
-                onNewSession={() => setNewModalOpen(true)}
-                onCloseDrawer={() => setMobileDrawerOpen(false)}
-              />
-            </div>
-          </div>
-        )}
-
         {/* Terminal Stage — keep all open tabs mounted */}
         <main className="relative flex flex-1 flex-col min-w-0 min-h-0 bg-zinc-950">
           {openTabs.length === 0 && (

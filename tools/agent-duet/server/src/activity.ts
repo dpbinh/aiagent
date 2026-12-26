@@ -2,6 +2,7 @@ import type { EventMsg, Session } from '@agy-web/shared';
 import type { FastifyInstance } from 'fastify';
 import { WebSocket } from 'ws';
 import { assertWsAllowed } from './auth.js';
+import type { WorkStatusService } from './status.js';
 import type { TmuxClient } from './tmux.js';
 
 const POLL_INTERVAL_MS = 1000;
@@ -31,8 +32,10 @@ export function createActivityService(deps: {
   tmux: TmuxClient;
   reconcile: () => Promise<Session[]>;
   maxSessions?: number;
+  status?: WorkStatusService;
+  getStartedAtMap?: () => Map<string, number>;
 }): ActivityService {
-  const { tmux, reconcile, maxSessions } = deps;
+  const { tmux, reconcile, maxSessions, status, getStartedAtMap } = deps;
   const activityCache = new Map<string, number>();
   const lastEmittedAt = new Map<string, number>();
   const clients = new Set<WebSocket>();
@@ -77,6 +80,7 @@ export function createActivityService(deps: {
     activityCache.delete(sessionId);
     lastEmittedAt.delete(sessionId);
     lastLiveIds?.delete(sessionId);
+    void status?.clearSession(sessionId);
   }
 
   function touch(sessionId: string): void {
@@ -114,6 +118,8 @@ export function createActivityService(deps: {
           lastEmittedAt.delete(id);
         }
       }
+
+      await status?.reconcile(currentLiveIds, activityCache, getStartedAtMap?.());
 
       if (lastLiveIds !== undefined && !setsEqual(currentLiveIds, lastLiveIds)) {
         lastLiveIds = currentLiveIds;
