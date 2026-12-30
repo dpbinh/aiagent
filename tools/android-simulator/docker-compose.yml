@@ -1,0 +1,39 @@
+services:
+  redroid:
+    image: redroid/redroid:13.0.0-latest
+    privileged: true
+    command:
+      - androidboot.redroid_width=720
+      - androidboot.redroid_height=1280
+      - androidboot.redroid_dpi=320
+      - androidboot.redroid_gpu_mode=guest
+    volumes:
+      - redroid-data:/data
+    networks: [agent-net]
+    expose: ["5555"]
+    mem_limit: 3g
+    restart: unless-stopped
+
+  appium:
+    build: ./appium
+    depends_on: [redroid]
+    environment:
+      ANDROID_DEVICE: redroid:5555
+    networks: [agent-net]
+    expose: ["4723"]
+    # Bỏ comment nếu cần debug từ host:
+    # ports: ["127.0.0.1:4723:4723"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:4723/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+networks:
+  agent-net:
+    name: agent-net   # container agent khác join network này
+
+volumes:
+  redroid-data:

@@ -11,24 +11,21 @@ Execute test plan using **sub-agent isolation** per phase.
 
 ## Principles
 
-- **Sub-agent isolation** per test phase; pass file paths only, extract structured output
-- **Follow the plan**: reference summary.md (or git diff as fallback) and plan files for scope
-- **Update progress**: keep test_progress.md current
-- **Use Task tools** to track progress with TaskCreate/TaskUpdate/TaskList
+- **Subagent isolation** per test phase via `invoke_subagent` (`TypeName: "self"`, `Model: "Gemini Helium (Medium)"` per `GEMINI.md`); pass file paths only, extract structured output
+- **Skill-only worker**: instruct each phase subagent to read [references/test-worker.md](references/test-worker.md) and `skills/java-test-conventions/SKILL.md`
+- **Follow the plan**: reference `summary.md` (or `git diff` as fallback) and plan files for scope
+- **Update progress**: keep `test_progress.md` and `update_steps` current
 
 
 ## Architecture
 
-**Orchestrator** (main) creates test plan, dispatches `dev-test` agent per phase, extracts structured output, updates test_progress.md.
-
-| Agent | Role |
-|-------|------|
-| dev-test | Execute test phase |
+**Orchestrator** (main) creates test plan, dispatches isolated subagents (`TypeName: "self"`, `Role: "Test Phase XX Worker"`, `Model: "Gemini Helium (Medium)"`) per phase, extracts structured output, updates `test_progress.md`.
+Before launching each subagent, print: `🤖 <Role> → <Model>`. Wait reactively for replies.
 
 ### Handoff
 
-- **Input**: `phase_file` (test_plan_phase_XX.md), `coverage_target` (per Coverage Targets table)
-- **Output**: `test_files`, `tests_created`, `tests_passed`, `tests_failed`, `coverage`
+- **Input**: `phase_file` (`test_plan_phase_XX.md`), `coverage_target` (per Coverage Targets table), worker instructions (`skills/dev-test/references/test-worker.md`)
+- **Output**: `test_files`, `tests_created`, `tests_passed`, `tests_failed`, `coverage`, `implementation_bugs`
 
 
 ## Prerequisites
@@ -148,14 +145,14 @@ For each phase:
 ### 4.1 Pre-Phase (Orchestrator)
 Update `test_progress.md`: mark phase `In Progress`
 
-### 4.2 Launch dev-test Agent
-Pass: phase_file (test_plan_phase_XX.md), coverage_target (from Coverage Targets table — match by layer type)
+### 4.2 Launch Test Phase Subagent
+Call `invoke_subagent` (`TypeName: "self"`, `Model: "Gemini Helium (Medium)"`, `Role: "Test Phase {XX} Worker"`).
+Pass file paths only: `phase_file` (`test_plan_phase_XX.md`), `coverage_target` (from Coverage Targets table — match by layer type), `skills/dev-test/references/test-worker.md`, and `skills/java-test-conventions/SKILL.md`.
 
 ### 4.3 Post-Phase (Orchestrator)
-Extract: `test_files`, `tests_created`, `tests_passed`, `tests_failed`
-Update `test_progress.md`: mark phase `Completed` with stats
-**Git commit**: `[TICKET_ID] Test Stage: Phase {XX}; {short description}` — extract ticket ID from branch name per global commit rules
-> Stage-based commit format (`{Stage}: Phase {XX}`) is a convention for implementation workflows, overriding the default ticket-title format.
+Extract: `test_files`, `tests_created`, `tests_passed`, `tests_failed`, `implementation_bugs`
+Update `test_progress.md`: mark phase `Completed` with stats.
+If called standalone (not inside `dev-cycle`), commit when requested using the repo's commit convention (no AI attribution per `GEMINI.md`).
 
 ### 4.4 Checkpoint
 Auto-proceed to next phase, show brief summary.

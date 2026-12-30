@@ -5,6 +5,7 @@ Config mapping (copied on every start, so the mount stays read-only):
 - agents/                  -> ~/.gemini/config/agents
 - copilot-instructions.md  -> ~/.gemini/GEMINI.md (also GEMINI.md / AGENTS.md if present)
 - mcp_config.json          -> ~/.gemini/config/mcp_config.json
+- statusline.sh            -> ~/.gemini/antigravity-cli/statusline.sh (and configures settings.json)
 
 Auth:
 - GEMINI_API_KEY set: modelProvider is set to "gemini" (the CLI ignores the key otherwise).
@@ -35,8 +36,15 @@ for name, dest in (
     if (SRC / name).is_file():
         shutil.copy2(SRC / name, dest)
 
-settings_path = Path(os.environ["HOME"]) / ".gemini" / "antigravity-cli" / "settings.json"
-settings_path.parent.mkdir(parents=True, exist_ok=True)
+cli_dir = GEMINI / "antigravity-cli"
+cli_dir.mkdir(parents=True, exist_ok=True)
+statusline_src = SRC / "statusline.sh"
+statusline_dest = cli_dir / "statusline.sh"
+if statusline_src.is_file():
+    shutil.copy2(statusline_src, statusline_dest)
+    statusline_dest.chmod(0o755)
+
+settings_path = cli_dir / "settings.json"
 
 settings = {}
 if settings_path.is_file():
@@ -49,6 +57,17 @@ if os.environ.get("GEMINI_API_KEY"):
     settings["modelProvider"] = "gemini"
 else:
     settings.pop("modelProvider", None)
+
+if statusline_dest.is_file():
+    settings.setdefault(
+        "statusLine",
+        {
+            "type": "command",
+            "command": str(statusline_dest),
+            "enabled": True,
+        },
+    )
+
 settings_path.write_text(json.dumps(settings, indent=2))
 
 os.execvp(sys.argv[1], sys.argv[1:])

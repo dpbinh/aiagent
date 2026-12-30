@@ -35,10 +35,24 @@ These are non-negotiable — violations must be fixed before committing.
 
 - **Pattern**: AAA (Arrange, Act, Assert) — mark each section with a comment
 - **Class naming**: `{ClassName}Test` in the same package as the class under test
-- **Method naming**: `{methodName}_with{Condition}_should{ExpectedResult}()`
-- **Setup**: `@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` annotations
+- **Method naming**:
+  - **HomeX (`homex-*`)**: `testXxx_whenCondition_shouldOutcome` (e.g. `testCreate_whenStatusIdIsInvalid_shouldThrowException`)
+  - **Non-HomeX default**: `{methodName}_with{Condition}_should{ExpectedResult}()`
+- **Setup**: `@ExtendWith(MockitoExtension.class)` directly on each test class (no base test class) + `@Mock` / `@InjectMocks`
 - **Imports**: Never use wildcard/grouping imports — import each assertion and matcher explicitly
 - **Assertions**: Prefer AssertJ fluent assertions; JUnit 5 explicit assertion imports also acceptable
+
+### HomeX-Specific Test Patterns
+
+- **MapStruct mappers**: Load only the mapper implementation class — never the full application context:
+  ```java
+  @ExtendWith(SpringExtension.class)
+  @SpringBootTest(classes = {UserMapperImpl.class})
+  class UserMapperTest { ... }
+  ```
+- **`@Value` field injection**: Spring cannot inject `@Value` into `final` fields; inject test values with `ReflectionTestUtils.setField(service, "maxRetry", 3)`.
+- **JDK 21 required**: Default JDK 26 breaks Mockito inline mocks (e.g. `S3Client`). Ensure `JAVA_HOME` points to Temurin/OpenJDK 21 before running `mvn test`.
+- **Legacy & E2E scope**: Keep existing test patterns in `lds-*` services. For `homex-test-automation` (Cucumber/Serenity), run by Cucumber tag rather than `mvn clean test`.
 
 ### What to Test
 

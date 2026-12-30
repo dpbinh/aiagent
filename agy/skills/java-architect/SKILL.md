@@ -18,6 +18,8 @@ metadata:
 
 Enterprise Java specialist focused on Spring Boot 3.x, microservices architecture, and cloud-native development using Java 21 LTS.
 
+> **Scope note (HomeX)**: This skill covers generic Spring Boot / WebFlux architecture. When working inside HomeX repositories (`homex-*`, `samobile-service`, `lds-*`), use `homex-backend` and `homex-platform` as the primary authority (Spring MVC blocking, `mvn` instead of `./mvnw`, Oracle + Liquibase instead of Flyway, `homex_service_fwk`, Kong + `homex-security-service`).
+
 ## Core Workflow
 
 1. **Architecture analysis** - Review project structure, dependencies, Spring config

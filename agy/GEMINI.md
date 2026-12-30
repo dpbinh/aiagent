@@ -10,8 +10,9 @@ Also avoid files matching: `*secret*`, `*credential*`, `*token*` (unless clearly
 
 # Tooling
 
-- **Maven**: Always use `mvnd` instead of `mvn` and `mvnw`.
+- **Maven**: Always use `mvn` (Apache Maven) — not `mvnd` or `mvnw` (required by HomeX monorepo and CI consistency).
 - **Library docs/versions**: Prefer context7 MCP (`resolve-library-id` → `query-docs`); fallback to `search_web`.
+- **HomeX skills**: When working in HomeX repositories (`homex-*`, `samobile-service`, `lds-*`, `spiral-scheme`), load `homex-backend` for code/architecture rules, `homex-platform` for Kong/Kafka/RabbitMQ/Auth/CI-CD, and `homex-domains` for domain/service lookup. Use `dev-cycle` for full `plan → review → implement → test` loops.
 
 # Subagent & Swarm Model Defaults
 
